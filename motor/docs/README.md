@@ -1,6 +1,8 @@
 # Kontorpakken-motoren
 
-Motoren bak dataindokalo.site. Egen tjeneste, uavhengig av qat20.com. Skrevet 30. november 2026.
+Motoren bak dataindokalo.site. Egen tjeneste, uavhengig av qat20.com. Skrevet 30. november 2026, pakkene byttet 1. desember 2026.
+
+Kontorpakken selger KI-ansatte: **Ringeren** (en KI som ringer for bedriften, 1 490 kr/mnd), **Kontoragenten** (en KI-ansatt laget for én bestemt jobb, 2 490 kr/mnd) og **Begge** (3 490 kr/mnd). Telefonsvarer (KI som tar telefonen når det ringer) er qat20.com sitt produkt, og nettsiden lenker dit.
 
 ## Hva den gjør
 
@@ -9,7 +11,7 @@ Motoren bak dataindokalo.site. Egen tjeneste, uavhengig av qat20.com. Skrevet 30
 | Bestilling | «Bestill»-knappen på dataindokalo.site går til `/bestill/<pakke>` (.htaccess) -> `GET /api/bestill?pakke=…` -> Stripe sin betalingsside (abonnement, kort) | `functions/api/bestill.js`, `kjerne/stripe.js` |
 | Betalt | Stripe sender `checkout.session.completed` til `/api/stripe/webhook`. Motoren lager kunden, sender velkomst-e-post med lenke til oppsettskjemaet, og varsler Sondre (VARSEL_EPOST) | `kjerne/stripe.js behandleHending` |
 | Oppsett | Kunden fyller ut dataindokalo.site/oppsett.html?kode=… -> `POST /api/oppsett`. Kunden får «oppsettet er mottatt», Sondre får alt på e-post og i oversynet | `functions/api/oppsett.js` |
-| Koblet til | Sondre setter status «Koblet til (aktiv)» med telefonsvarerens nummer i oversynet -> kunden får e-posten med kodene (**61*, **67*, *21*, ##002#) | `functions/api/oversyn/kunde/[id].js` |
+| Klar | Sondre skriver instruksen (hvordan KI-ansatten brukes) og setter status «Klar (aktiv)» i oversynet -> kunden får «klar»-e-posten. For Ringeren også nummeret den ringer fra | `functions/api/oversyn/kunde/[id].js` |
 | Hver måned | `invoice.paid` -> kvittering på e-post med lenke til fakturaen (PDF) hos Stripe. `invoice.payment_failed` -> e-post til kunden og Sondre. `customer.subscription.deleted` -> «avsluttet»-e-post | `kjerne/stripe.js` |
 | Erik ringer ut | Sondre legger bedrifter i lista og trykker «Ring». Bak bryteren `UTRINGING_PA` (standard «nei») | `kjerne/utringing.js`, `functions/api/oversyn/utringing*` |
 | E-post | Alt går gjennom `sendEpost` -> tabellen `utboks` -> Brevo. Feil vises i oversynet og kan sendes på nytt | `kjerne/epost.js` |
@@ -43,4 +45,4 @@ Oversynet: `https://kontorpakken-motor.pages.dev/oversyn.html` (passord, 12 time
 3. ~~Videresending hei@dataindokalo.site -> Gmail~~ laget 30.11.2026 (domene.no «Epost videresending»).
 4. Navnet på Stripe-kontoen vises som «Qat20» på betalingssiden. Vil Sondre ha «Indokalo AS», endres det i Stripe-innstillingene (gjelder begge tjenester).
 5. Et eget nummer til Erik (Telnyx, importeres hos ElevenLabs) -> `ELEVENLABS_UTRINGING_NUMMER_ID`.
-6. Selve tilkoblingen av telefonsvareren per kunde (KI-agent + nummer) gjøres i dag av Sondre, med status «Koblet til» i oversynet. Automatisk oppsett er neste steg.
+6. Selve KI-ansatten per kunde (agent hos ElevenLabs for Ringeren, e-post-/dokumentagent for Kontoragenten) lages i dag av Sondre/Claude ut fra oppsettet i oversynet. Automatisk oppsett er neste steg.
