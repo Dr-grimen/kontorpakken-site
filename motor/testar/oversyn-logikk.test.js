@@ -17,14 +17,15 @@ test('feil og innlogging som tekst', () => {
 });
 
 test('kunder: status, oppsett og kroppen', () => {
-  assert.equal(kundeStatusTekst('aktiv'), 'Koblet til (aktiv)');
+  assert.equal(kundeStatusTekst('aktiv'), 'Klar (aktiv)');
   assert.equal(kundeStatusTekst('tull'), 'Betalt, venter på oppsett');
   assert.equal(kundeStatusKlasse('aktiv'), 'merkelapp--ok');
   assert.equal(kundeStatusKlasse('stoppet'), 'merkelapp--feil');
-  assert.deepEqual(oppsettLinjer({ tjenester: 'Snekker', apningstider: '', telefon: '+4755001234', annet: ' ' }), [['Hva bedriften gjør', 'Snekker'], ['Nummer som viderekobles', '+4755001234']]);
+  assert.deepEqual(oppsettLinjer({ jobb: 'Ringe', om: 'Snekker', apningstider: '', telefon: '+4755001234', annet: ' ' }), [['Jobben KI-en skal gjøre', 'Ringe'], ['Om bedriften', 'Snekker'], ['Telefon', '+4755001234']]);
   assert.deepEqual(oppsettLinjer(null), []);
-  assert.deepEqual(kundeKropp({ status: 'aktiv', kiNummer: ' 55 00 12 34 ', notat: 'x' }), { status: 'aktiv', notat: 'x', kiNummer: '55 00 12 34' });
-  assert.deepEqual(kundeKropp({ status: 'stoppet', kiNummer: '55 00 12 34', notat: '' }), { status: 'stoppet', notat: '' });
+  assert.deepEqual(kundeKropp({ status: 'aktiv', instruks: ' Slik … ', kiNummer: ' 55 00 12 34 ', notat: 'x' }), { status: 'aktiv', notat: 'x', instruks: 'Slik …', kiNummer: '55 00 12 34' });
+  assert.deepEqual(kundeKropp({ status: 'aktiv', instruks: '', kiNummer: '55 00 12 34', notat: '' }), { status: 'aktiv', notat: '' }, 'uten instruks sendes ikke nummeret');
+  assert.deepEqual(kundeKropp({ status: 'stoppet', instruks: 'x', kiNummer: '55 00 12 34', notat: '' }), { status: 'stoppet', notat: '' });
   for (const t of Object.values({ a: kundeStatusTekst('ny'), b: kundeStatusTekst('oppsett_mottatt'), c: kundeStatusTekst('betaling_feilet') })) assert.doesNotMatch(t, NYNORSK);
 });
 

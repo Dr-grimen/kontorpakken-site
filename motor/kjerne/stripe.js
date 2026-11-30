@@ -127,7 +127,7 @@ export function kasseFelt(env, { pakkeId, nettside }) {
     'metadata[pakke]': p.id,
     'subscription_data[metadata][produkt]': PRODUKT,
     'subscription_data[metadata][pakke]': p.id,
-    'subscription_data[description]': `Kontorpakken ${p.navn}`,
+    'subscription_data[description]': `Kontorpakken – ${p.navn}`,
     billing_address_collection: 'required',
     'tax_id_collection[enabled]': 'true',
     'phone_number_collection[enabled]': 'true',

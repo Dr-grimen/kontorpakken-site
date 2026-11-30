@@ -16,7 +16,7 @@
 </div></header>
 <main><div class="wrap tekst">
   <h1>Fortell oss om bedriften</h1>
-  <p class="lede" id="intro">Dette er det telefonsvareren trenger for å svare riktig. Det tar fem minutter, og dere kan endre alt senere ved å åpne den samme lenken igjen.</p>
+  <p class="lede" id="intro">Dette er det vi trenger for å lage KI-ansatten deres. Det tar fem minutter, og dere kan endre alt senere ved å åpne den samme lenken igjen.</p>
   <p class="melding feil" id="side-feil" hidden></p>
   <form id="skjema" novalidate hidden>
     <div class="boks" id="hvem"></div>
@@ -26,35 +26,41 @@
       <span class="feil" data-feil="kontakt"></span>
     </div>
     <div class="felt">
-      <label for="tjenester">Hva gjør bedriften, og hva bør telefonsvareren vite?</label>
-      <span class="hint">Tjenester, omtrentlige priser, hva dere ikke gjør, og hva den som ringer oftest lurer på. Skriv som dere ville forklart det til en ny ansatt.</span>
-      <textarea id="tjenester" name="tjenester" maxlength="2000" required></textarea>
-      <span class="feil" data-feil="tjenester"></span>
+      <label for="jobb">Hva skal KI-ansatten gjøre for dere?</label>
+      <span class="hint">Skriv som til en ny ansatt. For eksempel: «Ringe kundene som har fått tilbud forrige uke og høre om de vil gå videre», eller «Svare på e-poster som spør om pris og ledig tid, ut fra prislista vår».</span>
+      <textarea id="jobb" name="jobb" maxlength="2000" required></textarea>
+      <span class="feil" data-feil="jobb"></span>
     </div>
     <div class="felt">
-      <label for="apningstider">Åpningstider</label>
-      <span class="hint">For eksempel «mandag til fredag 07–16, stengt i helgen».</span>
-      <input id="apningstider" name="apningstider" type="text" maxlength="500" required>
+      <label for="om">Om bedriften</label>
+      <span class="hint">Hva dere gjør, omtrentlige priser, hva dere ikke gjør, og hva kundene oftest lurer på. Alt KI-en trenger for å svare riktig.</span>
+      <textarea id="om" name="om" maxlength="2000" required></textarea>
+      <span class="feil" data-feil="om"></span>
+    </div>
+    <div class="felt">
+      <label for="apningstider">Åpningstider (valgfritt)</label>
+      <span class="hint">For eksempel «mandag til fredag 07–16». Ringeren ringer bare i arbeidstiden.</span>
+      <input id="apningstider" name="apningstider" type="text" maxlength="500">
       <span class="feil" data-feil="apningstider"></span>
     </div>
     <div class="felt">
-      <label for="telefon">Telefonnummeret kundene ringer i dag</label>
-      <span class="hint">Nummeret dere skal viderekoble fra. Dere beholder det.</span>
-      <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" required>
-      <span class="feil" data-feil="telefon"></span>
-    </div>
-    <div class="felt">
-      <label for="beskjedTil">E-postadressen som skal få beskjedene</label>
-      <span class="hint">Hver samtale blir en kort e-post hit.</span>
+      <label for="beskjedTil">E-postadressen som skal få resultatene</label>
+      <span class="hint">Hver samtale, hvert svar og hvert utkast blir en kort e-post hit.</span>
       <input id="beskjedTil" name="beskjedTil" type="email" autocomplete="email" required>
       <span class="feil" data-feil="beskjedTil"></span>
+    </div>
+    <div class="felt">
+      <label for="telefon">Telefonnummeret deres (valgfritt)</label>
+      <span class="hint">Nummeret kundene kan ringe tilbake til når Ringeren har ringt.</span>
+      <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel">
+      <span class="feil" data-feil="telefon"></span>
     </div>
     <div class="felt">
       <label for="adresse">Adresse (valgfritt)</label>
       <input id="adresse" name="adresse" type="text" maxlength="200" autocomplete="street-address">
     </div>
     <div class="felt">
-      <label for="annet">Annet dere vil at telefonsvareren skal si eller ikke si (valgfritt)</label>
+      <label for="annet">Annet KI-en skal vite, si eller aldri si (valgfritt)</label>
       <textarea id="annet" name="annet" maxlength="1000"></textarea>
     </div>
     <p class="melding" id="melding" aria-live="polite"></p>
@@ -70,7 +76,7 @@
   var MOTOR = 'https://kontorpakken-motor.pages.dev';
   var $ = function (id) { return document.getElementById(id); };
   var kode = new URLSearchParams(location.search).get('kode') || '';
-  var FELT = ['kontakt', 'tjenester', 'apningstider', 'telefon', 'beskjedTil', 'adresse', 'annet'];
+  var FELT = ['kontakt', 'jobb', 'om', 'apningstider', 'telefon', 'beskjedTil', 'adresse', 'annet'];
   function visFeil(tekst) { var el = $('side-feil'); el.textContent = tekst || ''; el.hidden = !tekst; }
   function feltFeil(felt) {
     document.querySelectorAll('[data-feil]').forEach(function (el) { el.textContent = (felt && felt[el.dataset.feil]) || ''; });
@@ -110,7 +116,7 @@
     var r = await api('POST', '/api/oppsett', kropp);
     $('send').disabled = false;
     if (r.status === 200 && r.data && r.data.ok) {
-      melding(r.data.forsteGang ? 'Takk! Oppsettet er sendt. Dere får en e-post når telefonsvareren er klar, innen én virkedag.' : 'Endringene er lagret.', true);
+      melding(r.data.forsteGang ? 'Takk! Oppsettet er sendt. Dere får en e-post når KI-ansatten er klar, innen to virkedager.' : 'Endringene er lagret.', true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }

@@ -118,12 +118,12 @@ export function velkomstEpost({ firma = '', kontakt = '', pakkeNavn = '', prisKr
       `Takk for bestillingen! ${bedrift} har nå pakken ${pakkeNavn || ''} (${pris}, ingen binding). Kvitteringen kommer i en egen e-post.`,
       {
         punkter: [
-          'Fortell oss om bedriften i skjemaet under: hva dere gjør, åpningstider og hvem som skal få beskjedene. Det tar fem minutter.',
-          'Vi setter opp telefonsvareren og sender dere en e-post med koden dere taster på telefonen. Innen én virkedag.',
-          'Dere taster koden. Fra da av blir samtaler dere ikke rekker, tatt av telefonsvareren, og beskjeden kommer på e-post.',
+          'Fortell oss om jobben i skjemaet under: hva KI-en skal gjøre for dere, litt om bedriften, og hvor resultatene skal sendes. Det tar fem minutter.',
+          'Vi lager KI-ansatten og prøver den. Innen to virkedager får dere en e-post som sier at den er klar, og hvordan dere bruker den.',
+          'Dere tar den i bruk. Svar på e-posten vår når som helst om noe skal endres, så justerer vi.',
         ],
       },
-      lenke ? { lenke, ledetekst: 'Fyll ut oppsettet her (lenken er bare for dere):', knapp: 'Fortell oss om bedriften' } : '',
+      lenke ? { lenke, ledetekst: 'Fyll ut oppsettet her (lenken er bare for dere):', knapp: 'Fortell oss om jobben' } : '',
       'Lurer dere på noe, svar på denne e-posten, så svarer Sondre selv.',
     ],
     grunn: GRUNN_KUNDE,
@@ -136,34 +136,26 @@ export function oppsettMottattEpost({ firma = '', kontakt = '' } = {}) {
     emne: `Oppsettet er mottatt – ${bedrift}`,
     hei: hilsen(kontakt),
     blokker: [
-      `Takk! Vi har fått det vi trenger om ${bedrift} og setter opp telefonsvareren nå.`,
-      'Innen én virkedag får dere en e-post med telefonnummeret til telefonsvareren og koden dere taster for å sende samtaler dit. Dere trenger ikke gjøre noe før den kommer.',
+      `Takk! Vi har fått det vi trenger om ${bedrift} og lager KI-ansatten nå.`,
+      'Innen to virkedager får dere en e-post som sier at den er klar, med alt dere trenger for å bruke den. Dere trenger ikke gjøre noe før den kommer.',
     ],
     grunn: GRUNN_KUNDE,
   });
 }
 
-// Når telefonsvareren er klar: nummeret og kodene. kiNummer som +47… eller '55 00 12 34'.
-export function klarEpost({ firma = '', kontakt = '', kiNummer = '' } = {}) {
+// Når KI-ansatten er klar: Sondre skriver selv hvordan den brukes (instruks). kiNummer: nummeret Ringeren ringer fra, hvis pakken har en.
+export function klarEpost({ firma = '', kontakt = '', pakkeNavn = '', instruks = '', kiNummer = '' } = {}) {
   const bedrift = enLinje(firma, 80) || 'bedriften';
-  const nummer = enLinje(kiNummer, 20).replace(/\s+/g, '');
-  const sifre = nummer.replace(/^\+47/, '').replace(/\D/g, '');
+  const nummer = enLinje(kiNummer, 20);
+  const tekst = typeof instruks === 'string' ? instruks.replace(/\r\n?/g, '\n').trim().slice(0, 3000) : '';
   return byggEpost({
-    emne: `Telefonsvareren er klar – ${bedrift}`,
+    emne: `${pakkeNavn || 'KI-ansatten'} er klar – ${bedrift}`,
     hei: hilsen(kontakt),
     blokker: [
-      `Telefonsvareren til ${bedrift} er satt opp og svarer på ${nummer}. Nå gjenstår bare at dere sender samtaler dit.`,
-      'Tast én av kodene på telefonen dere bruker i dag, og trykk ring:',
-      {
-        koder: [
-          [`**61*${sifre}#`, 'når dere ikke svarer'],
-          [`**67*${sifre}#`, 'når det er opptatt'],
-          [`*21*${sifre}#`, 'alle samtaler, for eksempel utenom åpningstid'],
-          ['##002#', 'slår av all viderekobling igjen'],
-        ],
-      },
-      'Har dere sentralbord eller fasttelefon, setter teleoperatøren deres opp viderekoblingen. Si at samtalene skal gå til nummeret over.',
-      'Prøv gjerne: ring deres eget nummer fra en annen telefon uten å svare, og se at beskjeden kommer på e-post.',
+      `${pakkeNavn ? `${pakkeNavn} for` : 'KI-ansatten til'} ${bedrift} er satt opp og prøvd. Slik bruker dere den:`,
+      tekst,
+      nummer ? `Ringeren ringer fra ${nummer}. Lagre nummeret i telefonen, så kjenner dere det igjen, og gi det gjerne til kundene som nummeret de kan ringe tilbake til.` : '',
+      'Vil dere endre noe, svar på denne e-posten, så justerer vi. KI-en sier alltid at den er en KI, og den lover aldri noe på deres vegne.',
     ],
     grunn: GRUNN_KUNDE,
   });
@@ -196,7 +188,7 @@ export function betalingFeiletEpost({ firma = '', kontakt = '', nesteForsok = ''
     emne: `Betalingen gikk ikke gjennom – ${bedrift}`,
     hei: hilsen(kontakt),
     blokker: [
-      `Månedsbetalingen for ${MERKE} gikk ikke gjennom. Telefonsvareren virker som før inntil videre.`,
+      `Månedsbetalingen for ${MERKE} gikk ikke gjennom. KI-ansatten virker som før inntil videre.`,
       neste ? `Stripe prøver kortet på nytt ${neste}. Går det heller ikke da, blir abonnementet avsluttet.` : 'Stripe prøver kortet på nytt om noen dager.',
       'Vil dere bytte kort, svar på denne e-posten, så sender vi en sikker lenke fra Stripe.',
     ],
@@ -210,8 +202,7 @@ export function avsluttetEpost({ firma = '', kontakt = '' } = {}) {
     emne: `Abonnementet er avsluttet – ${bedrift}`,
     hei: hilsen(kontakt),
     blokker: [
-      `Abonnementet på ${MERKE} for ${bedrift} er avsluttet, og telefonsvareren tar ikke lenger samtaler.`,
-      'Husk å slå av viderekoblingen på telefonen: tast ##002# og trykk ring.',
+      `Abonnementet på ${MERKE} for ${bedrift} er avsluttet, og KI-ansatten er slått av.`,
       'Vil dere starte igjen senere, er det bare å bestille på nytt. Takk for at dere prøvde oss.',
     ],
     grunn: GRUNN_KUNDE,
@@ -224,18 +215,18 @@ export function pitchEpost({ firma = '', kontakt = '', nettside = '' } = {}) {
   const bedrift = enLinje(firma, 80) || 'bedriften deres';
   const o = trygtOpphav(nettside);
   return byggEpost({
-    emne: `Telefonsvareren vi snakket om – ${bedrift}`,
+    emne: `KI-ansatte vi snakket om – ${bedrift}`,
     hei: navn ? `Hei, ${navn}!` : 'Hei!',
     blokker: [
-      `Takk for praten med Erik, KI-assistenten vår. Her er lenken han lovet: alt om telefonsvareren som tar telefonen for ${bedrift} når ingen rekker det.`,
+      `Takk for praten med Erik, KI-assistenten vår. Han er selv et eksempel på det vi lager. Her er lenken han lovet: KI-ansatte for ${bedrift}.`,
       {
         punkter: [
-          'Dere beholder nummeret dere har, og taster én kode på telefonen.',
-          'Hver samtale dere ikke tar, blir en kort e-post: hvem ringte, hva det gjaldt, og hva de ønsker.',
-          'Fra 690 kr i måneden. Ingen binding, ingen oppstartspris, si opp når dere vil.',
+          'Ringeren: en KI som ringer for dere. Påminnelser, bekreftelser og oppfølging av tilbud, på norsk, og sier alltid at den er en KI.',
+          'Kontoragenten: en KI-ansatt laget for én bestemt jobb hos dere, for eksempel å svare på e-post eller skrive tilbud.',
+          'Fra 1 490 kr i måneden. Ingen binding, ingen oppstartspris, si opp når dere vil.',
         ],
       },
-      { lenke: `${o}/#priser`, ledetekst: 'Les mer og bestill her (bestillingen tar to minutter):', knapp: 'Se telefonsvareren' },
+      { lenke: `${o}/#priser`, ledetekst: 'Les mer og bestill her (bestillingen tar to minutter):', knapp: 'Se KI-ansatte' },
       'Vil dere heller ta en kort prat først, svar på denne e-posten, så ringer Sondre.',
     ],
     grunn: `Du får denne e-posten fordi dere ba om en lenke da Erik fra ${MERKE} ringte.`,

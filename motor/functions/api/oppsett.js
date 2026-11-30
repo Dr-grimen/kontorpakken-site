@@ -1,6 +1,6 @@
 // /api/oppsett – oppsettskjemaet på dataindokalo.site/oppsett.html. Kunden kommer dit med koden fra velkomst-e-posten.
 //   GET  ?kode=…   -> det vi vet om kunden og oppsettet (til å fylle ut skjemaet)
-//   POST { kode, kontakt, tjenester, apningstider, beskjedTil, telefon, adresse, annet }
+//   POST { kode, kontakt, jobb, om, apningstider, beskjedTil, telefon, adresse, annet }
 // Kallene kommer fra et annet nettsted (NETTSIDE), så svarene har CORS-hoder bare for det opphavet.
 import { ok, feil, lesJson } from '../../kjerne/svar.js';
 import { iso } from '../../kjerne/lager.js';
@@ -9,7 +9,7 @@ import { erEpostadresse, sendEpost } from '../../kjerne/epost.js';
 import { oppsettMottattEpost, varselEpost, trygtOpphav } from '../../kjerne/epostmalar.js';
 import { pakke } from '../../kjerne/pakker.js';
 
-export const MAKS = Object.freeze({ kontakt: 80, tjenester: 2000, apningstider: 500, adresse: 200, annet: 1000 });
+export const MAKS = Object.freeze({ kontakt: 80, jobb: 2000, om: 2000, apningstider: 500, adresse: 200, annet: 1000 });
 const KODE = /^[a-z0-9]{16,40}$/;
 
 function medCors(svar, env, request) {
@@ -39,19 +39,23 @@ export function lesOppsettInn(data = {}) {
   const felt = {};
   const verdier = {
     kontakt: linje(data?.kontakt, MAKS.kontakt),
-    tjenester: tekst(data?.tjenester, MAKS.tjenester),
+    jobb: tekst(data?.jobb, MAKS.jobb),
+    om: tekst(data?.om, MAKS.om),
     apningstider: tekst(data?.apningstider, MAKS.apningstider),
     beskjedTil: linje(data?.beskjedTil, 254).toLowerCase(),
     telefon: '',
     adresse: linje(data?.adresse, MAKS.adresse),
     annet: tekst(data?.annet, MAKS.annet),
   };
-  if (!verdier.tjenester) felt.tjenester = 'Fortell kort hva bedriften gjør.';
-  if (!verdier.apningstider) felt.apningstider = 'Skriv åpningstidene.';
-  if (!erEpostadresse(verdier.beskjedTil)) felt.beskjedTil = 'Skriv e-postadressen som skal få beskjedene.';
-  const nummer = normaliserNummer(typeof data?.telefon === 'string' ? data.telefon : '');
-  if (!nummer.ok) felt.telefon = nummer.feil;
-  else verdier.telefon = nummer.e164;
+  if (!verdier.jobb) felt.jobb = 'Fortell hva KI-ansatten skal gjøre for dere.';
+  if (!verdier.om) felt.om = 'Fortell kort om bedriften.';
+  if (!erEpostadresse(verdier.beskjedTil)) felt.beskjedTil = 'Skriv e-postadressen som skal få resultatene.';
+  const raaTelefon = typeof data?.telefon === 'string' ? data.telefon.trim() : '';
+  if (raaTelefon) {
+    const nummer = normaliserNummer(raaTelefon);
+    if (!nummer.ok) felt.telefon = nummer.feil;
+    else verdier.telefon = nummer.e164;
+  }
   return Object.keys(felt).length ? { ok: false, felt } : { ok: true, verdier };
 }
 
@@ -110,7 +114,7 @@ export async function sendOppsett({ request, env }, { na = Date.now(), fetch } =
   if (erEpostadresse(til)) {
     const v = varselEpost({
       emne: `${forsteGang ? 'Oppsett mottatt' : 'Oppsett endret'}: ${kunde.firma || kunde.epost}`,
-      linjer: [['Bedrift', kunde.firma], ['Kontakt', felt.kontakt || kunde.kontakt], ['Telefon som skal viderekobles', inn.verdier.telefon], ['Beskjeder til', inn.verdier.beskjedTil], ['Åpningstider', inn.verdier.apningstider]],
+      linjer: [['Bedrift', kunde.firma], ['Kontakt', felt.kontakt || kunde.kontakt], ['Jobben', inn.verdier.jobb], ['Om bedriften', inn.verdier.om], ['Resultater til', inn.verdier.beskjedTil], ['Telefon', inn.verdier.telefon]],
     });
     await sendEpost(env, { til, emne: v.emne, tekst: v.tekst, html: v.html, kundeId: kunde.id, naMs: na }, valg);
   }

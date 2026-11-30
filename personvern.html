@@ -22,8 +22,8 @@
   <ul>
     <li>Vi lagrer bare det som trengs for å drive tjenesten.</li>
     <li>Vi tar ikke lydopptak av samtalene, og vi lagrer ikke teksten fra dem.</li>
-    <li>Beskjeder fra innringere sendes til bedriften på e-post og slettes hos oss etter 30 dager.</li>
-    <li>Telefonsvareren sier alltid at den er en KI.</li>
+    <li>Resultater (beskjeder, svar, utkast) sendes til bedriften på e-post og slettes hos oss etter 30 dager.</li>
+    <li>KI-ansatten sier alltid at den er en KI.</li>
     <li>Nettsiden har ingen sporing og ingen reklame.</li>
   </ul>
 
@@ -33,25 +33,25 @@
   <h2>Hvem som har ansvaret</h2>
   <p>Det er to slags opplysninger, og ansvaret er delt slik:</p>
   <ul>
-    <li><b>Opplysninger om innringere</b> som ringer en bedrift: Bedriften er behandlingsansvarlig og bestemmer over opplysningene. Indokalo AS er databehandler og behandler dem bare på vegne av bedriften, for å levere tjenesten slik bedriften har satt den opp. Det står mer om dette i <a href="/vilkar.html">vilkårene</a>.</li>
+    <li><b>Opplysninger om kundene til bedriften</b> og andre KI-ansatten er i kontakt med: Bedriften er behandlingsansvarlig og bestemmer over opplysningene. Indokalo AS er databehandler og behandler dem bare på vegne av bedriften, for å levere tjenesten slik bedriften har satt den opp. Det står mer om dette i <a href="/vilkar.html">vilkårene</a>.</li>
     <li><b>Opplysninger om bedriften som kunde</b>: Her er det Indokalo AS som har ansvaret.</li>
   </ul>
 
   <h2>Dette lagrer vi om bedriften</h2>
   <ul>
     <li>Navnet på bedriften, kontaktperson, e-postadresse, telefonnummer og organisasjonsnummer fra bestillingen.</li>
-    <li>Det dere skriver i oppsettet: hva bedriften gjør, åpningstider, adresse, nummeret som viderekobles, og e-postadressen som skal få beskjedene.</li>
+    <li>Det dere skriver i oppsettet: jobben KI-ansatten skal gjøre, hva bedriften gjør, åpningstider, adresse, telefonnummer, og e-postadressen som skal få resultatene.</li>
     <li>Hvilken pakke dere har, om betalingen er i orden, og tekniske ID-er for kunden og abonnementet hos Stripe. Kortopplysningene lagres hos Stripe, aldri hos oss.</li>
     <li>Hver betaling: beløp, periode og lenken til fakturaen hos Stripe.</li>
     <li>E-postene vi har sendt dere (emne, mottaker og om de kom fram). Innholdet slettes etter 30 dager.</li>
-    <li>Telefonnummeret til telefonsvareren og en teknisk ID for KI-assistenten deres hos leverandøren.</li>
+    <li>Telefonnummeret Ringeren ringer fra og en teknisk ID for KI-ansatten deres hos leverandøren.</li>
   </ul>
   <p>Vi bruker e-postadressen til å sende dere det som hører til tjenesten: velkomst, oppsett, kvitteringer, beskjeder om betaling, og beskjeder fra innringere. Vi sender ikke nyhetsbrev.</p>
 
-  <h2>Dette lagrer vi om innringere</h2>
-  <p>Når en innringer legger igjen en beskjed eller ber om en time, tar telefonsvareren imot navn, telefonnummer og hva det gjelder, og sender det til bedriften på e-post. Beskjeden slettes hos oss etter 30 dager. E-posten ligger i bedriftens innboks, og der bestemmer bedriften hvor lenge den blir liggende.</p>
-  <p>Vi lagrer når samtalen var, hvor lenge den varte og en teknisk ID for den. Vi lagrer ikke lydopptak, og vi lagrer ikke teksten fra samtalen. Hos leverandøren som driver KI-en, er lydopptak slått av, og samtaledata slettes der etter 30 dager.</p>
-  <p>Nevner en innringer helseopplysninger, tar telefonsvareren det med i beskjeden til bedriften, men gir ingen råd. Telefonsvareren tar aldri imot kortnummer.</p>
+  <h2>Dette lagrer vi om bedriftens kunder</h2>
+  <p>Ringeren ringer personer bedriften ber den ringe. Bedriften gir oss da navn, telefonnummer og hva samtalen gjelder. Etter samtalen sender vi bedriften en kort e-post: hvem, hva personen svarte, og hva personen lurte på. Vi lagrer når samtalen var, hvor lenge den varte og en teknisk ID for den. Vi lagrer ikke lydopptak, og vi lagrer ikke teksten fra samtalen. Hos leverandøren som driver KI-en, er lydopptak slått av, og samtaledata slettes der etter 30 dager.</p>
+  <p>Kontoragenten får e-poster, dokumenter eller skjema fra bedriften for å gjøre jobben sin. Innholdet brukes bare til den jobben og slettes hos oss etter 30 dager. Resultatet sendes bedriften på e-post.</p>
+  <p>Nevner noen helseopplysninger, tar KI-en det med i beskjeden til bedriften, men gir ingen råd. KI-ansatten tar aldri imot kortnummer.</p>
 
   <h2>Når vi ringer bedrifter</h2>
   <p>Indokalo AS kan ringe bedrifter for å fortelle om Kontorpakken. Da ringer KI-assistenten Erik, som sier med en gang at han er en KI. Vi lagrer bare hvem vi ringte, når, og hva bedriften svarte, for eksempel «vil ha e-post» eller «ikke interessert». Ikke lyd, ikke samtaletekst. Sier en bedrift nei, ringer vi ikke igjen. Vil dere slippe å bli ringt, skriv til hei@dataindokalo.site.</p>
@@ -68,20 +68,21 @@
       <tr><td>Cloudflare</td><td>Drift av motoren bak tjenesten og databasen (bestillinger, oppsett, e-postlogg)</td></tr>
       <tr><td>Stripe</td><td>Betaling av abonnementet. Kortopplysningene lagres hos Stripe, aldri hos oss</td></tr>
       <tr><td>Brevo</td><td>Sender e-postene våre</td></tr>
-      <tr><td>ElevenLabs</td><td>Stemmen og samtalen til KI-en: gjør tale om til tekst, lager svarene og leser dem opp</td></tr>
-      <tr><td>Telnyx</td><td>Telefonnummeret til telefonsvareren og koblingen av samtalen fram til KI-en</td></tr>
+      <tr><td>ElevenLabs</td><td>Stemmen og samtalen til Ringeren: gjør tale om til tekst, lager svarene og leser dem opp</td></tr>
+      <tr><td>Telnyx</td><td>Telefonnummeret Ringeren ringer fra og koblingen av samtalen</td></tr>
+      <tr><td>Anthropic og Google</td><td>Språkmodellene som skriver svarene til Kontoragenten og Ringeren</td></tr>
     </tbody>
   </table>
   <p>Noen av leverandørene behandler data utenfor EU/EØS. Da bruker vi leverandørens standardavtaler (EU sine standard personvernbestemmelser) som grunnlag for overføringen.</p>
 
   <h2>Hvor lenge vi lagrer</h2>
   <ul>
-    <li>Beskjeder fra innringere og innholdet i e-poster: 30 dager.</li>
+    <li>Resultater fra KI-ansatten, innholdet dere gir den, og innholdet i e-poster: 30 dager.</li>
     <li>Opplysninger om bedriften, oppsettet og betalingene: så lenge bedriften er kunde. Ber dere om sletting, sletter vi alt innen 30 dager. Betalingsbilag beholdes så lenge bokføringsloven krever.</li>
   </ul>
 
   <h2>Dine rettigheter</h2>
-  <p>Du kan be om innsyn i det vi har lagret om deg, få rettet feil, få slettet opplysninger, og klage til Datatilsynet. Skriv til <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a>, så svarer vi innen 30 dager. Er du innringer hos en bedrift som bruker Kontorpakken, er det bedriften som har ansvaret, men vi hjelper gjerne til med å finne fram.</p>
+  <p>Du kan be om innsyn i det vi har lagret om deg, få rettet feil, få slettet opplysninger, og klage til Datatilsynet. Skriv til <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a>, så svarer vi innen 30 dager. Er du kunde hos en bedrift som bruker Kontorpakken, er det bedriften som har ansvaret, men vi hjelper gjerne til med å finne fram.</p>
 
   <h2>Endringer</h2>
   <p>Endrer vi denne erklæringen, står ny dato øverst. Er endringen viktig for kundene våre, sier vi fra på e-post.</p>

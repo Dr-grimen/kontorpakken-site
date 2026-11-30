@@ -70,11 +70,13 @@ function kundeKort(k) {
   }
   const velg = el('select', { id: `k-status-${k.id}` });
   for (const [verdi, tekst] of Object.entries(KUNDE_STATUS)) velg.append(el('option', { value: verdi, text: tekst, selected: verdi === k.status }));
-  const nummer = el('input', { id: `k-nummer-${k.id}`, type: 'tel', placeholder: '55 00 12 34', autocomplete: 'off' });
+  const instruks = el('textarea', { id: `k-instruks-${k.id}`, placeholder: 'Slik bruker dere KI-ansatten … (sendes til kunden når status settes til «Klar»)' });
+  const nummer = el('input', { id: `k-nummer-${k.id}`, type: 'tel', placeholder: '55 00 12 34 (bare Ringeren)', autocomplete: 'off' });
   const notat = el('input', { id: `k-notat-${k.id}`, type: 'text', value: k.notat || '', maxlength: '500', autocomplete: 'off' });
   const skjema = el('div', { class: 'kunde-skjema' },
+    el('div', { class: 'felt', style: 'grid-column:1/-1' }, el('label', { for: `k-instruks-${k.id}`, text: 'Instruks til kunden (ved «Klar»): hvordan KI-ansatten brukes' }), instruks),
     el('div', { class: 'felt' }, el('label', { for: `k-status-${k.id}`, text: 'Status' }), velg),
-    el('div', { class: 'felt' }, el('label', { for: `k-nummer-${k.id}`, text: 'Nummeret telefonsvareren svarer på (ved «koblet til»)' }), nummer),
+    el('div', { class: 'felt' }, el('label', { for: `k-nummer-${k.id}`, text: 'Nummeret Ringeren ringer fra (valgfritt)' }), nummer),
     el('div', { class: 'felt' }, el('label', { for: `k-notat-${k.id}`, text: 'Notat' }), notat),
     el('div', { class: 'handlinger' },
       el('button', { type: 'button', class: 'knapp knapp--liten', 'data-lagre': k.id, text: 'Lagre' }),
@@ -97,7 +99,7 @@ $('k-liste').addEventListener('click', async (h) => {
   const knapp = lagre || velkomst;
   if (!knapp || knapp.disabled) return;
   const id = lagre ? lagre.dataset.lagre : velkomst.dataset.velkomst;
-  const kropp = lagre ? kundeKropp({ status: $(`k-status-${id}`).value, kiNummer: $(`k-nummer-${id}`).value, notat: $(`k-notat-${id}`).value }) : { sendIgjen: 'velkomst' };
+  const kropp = lagre ? kundeKropp({ status: $(`k-status-${id}`).value, instruks: $(`k-instruks-${id}`).value, kiNummer: $(`k-nummer-${id}`).value, notat: $(`k-notat-${id}`).value }) : { sendIgjen: 'velkomst' };
   knapp.disabled = true;
   melding('k-melding', '');
   const { status, data: d } = await api('POST', `/api/oversyn/kunde/${encodeURIComponent(id)}`, kropp);

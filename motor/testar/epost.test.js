@@ -64,25 +64,27 @@ test('sendEpost: slått av -> ligger som «venter», ingen nettkall; nettfeil og
 });
 
 test('malene: bokmål, riktig innhold, trygge lenker, escapet HTML', () => {
-  const v = velkomstEpost({ firma: 'Bergen Snekkerservice AS', kontakt: 'Kari', pakkeNavn: 'Middels', prisKr: 1190, oppsettLenke: 'https://dataindokalo.site/oppsett.html?kode=abc' });
+  const v = velkomstEpost({ firma: 'Bergen Snekkerservice AS', kontakt: 'Kari', pakkeNavn: 'Kontoragenten', prisKr: 2490, oppsettLenke: 'https://dataindokalo.site/oppsett.html?kode=abc' });
   assert.equal(v.emne, 'Velkommen til Kontorpakken – neste steg for Bergen Snekkerservice AS');
   assert.match(v.tekst, /Hei, Kari!/);
-  assert.match(v.tekst, /1 190 kr i måneden/);
+  assert.match(v.tekst, /2 490 kr i måneden/);
   assert.match(v.tekst, /https:\/\/dataindokalo\.site\/oppsett\.html\?kode=abc/);
-  assert.match(v.html, /Fortell oss om bedriften<\/a>/);
+  assert.match(v.html, /Fortell oss om jobben<\/a>/);
   const uten = velkomstEpost({ firma: 'X', oppsettLenke: 'http://usikker.eksempel' });
   assert.doesNotMatch(uten.tekst, /usikker/);
 
-  const k = kvitteringEpost({ firma: 'X AS', kontakt: 'Ola', pakkeNavn: 'Liten', belopKr: 690, periodeFra: '2026-12-01T00:00:00Z', periodeTil: '2027-01-01T00:00:00Z', fakturaLenke: 'https://invoice.stripe.com/i/x', fakturaNummer: 'KP-1' });
-  assert.equal(k.emne, 'Kvittering fra Kontorpakken: 690 kr (KP-1)');
+  const k = kvitteringEpost({ firma: 'X AS', kontakt: 'Ola', pakkeNavn: 'Ringeren', belopKr: 1490, periodeFra: '2026-12-01T00:00:00Z', periodeTil: '2027-01-01T00:00:00Z', fakturaLenke: 'https://invoice.stripe.com/i/x', fakturaNummer: 'KP-1' });
+  assert.equal(k.emne, 'Kvittering fra Kontorpakken: 1 490 kr (KP-1)');
   assert.match(k.tekst, /1\. desember 2026 til 1\. januar 2027/);
   assert.match(k.tekst, /uten merverdiavgift/);
   assert.match(k.tekst, /https:\/\/invoice\.stripe\.com\/i\/x/);
 
-  const kl = klarEpost({ firma: 'X AS', kontakt: 'Ola', kiNummer: '56 99 40 18' });
-  assert.match(kl.tekst, /\*\*61\*56994018#/);
-  assert.match(kl.tekst, /##002#/);
-  assert.match(kl.html, /\*21\*56994018#/);
+  const kl = klarEpost({ firma: 'X AS', kontakt: 'Ola', pakkeNavn: 'Ringeren', instruks: 'Send lista til oss hver morgen.\nVi ringer mellom 9 og 16.', kiNummer: '56 99 40 18' });
+  assert.equal(kl.emne, 'Ringeren er klar – X AS');
+  assert.match(kl.tekst, /Send lista til oss hver morgen\.\nVi ringer mellom 9 og 16\./);
+  assert.match(kl.tekst, /ringer fra 56 99 40 18/);
+  assert.match(kl.html, /Send lista til oss hver morgen\.<br>Vi ringer/);
+  assert.doesNotMatch(klarEpost({ firma: 'X', instruks: 'x' }).tekst, /ringer fra/);
 
   const p = pitchEpost({ firma: 'Y', kontakt: 'Per', nettside: 'https://dataindokalo.site' });
   assert.match(p.tekst, /https:\/\/dataindokalo\.site\/#priser/);

@@ -26,8 +26,8 @@ export function formaterTidspunkt(iso) {
 
 export const KUNDE_STATUS = Object.freeze({
   ny: 'Betalt, venter på oppsett',
-  oppsett_mottatt: 'Oppsett mottatt, skal kobles til',
-  aktiv: 'Koblet til (aktiv)',
+  oppsett_mottatt: 'Oppsett mottatt, skal lages',
+  aktiv: 'Klar (aktiv)',
   betaling_feilet: 'Betaling feilet',
   stoppet: 'Stoppet',
 });
@@ -43,10 +43,11 @@ export function kundeStatusKlasse(status) {
 }
 
 export const OPPSETT_FELT = Object.freeze([
-  ['tjenester', 'Hva bedriften gjør'],
+  ['jobb', 'Jobben KI-en skal gjøre'],
+  ['om', 'Om bedriften'],
   ['apningstider', 'Åpningstider'],
-  ['telefon', 'Nummer som viderekobles'],
-  ['beskjedTil', 'Beskjeder til'],
+  ['beskjedTil', 'Resultater til'],
+  ['telefon', 'Telefon'],
   ['adresse', 'Adresse'],
   ['annet', 'Annet'],
 ]);
@@ -57,10 +58,12 @@ export function oppsettLinjer(oppsett) {
   return OPPSETT_FELT.map(([k, e]) => [e, typeof oppsett[k] === 'string' ? oppsett[k].trim() : '']).filter(([, v]) => v);
 }
 
-// Kroppen til POST /api/oversyn/kunde/{id} fra skjemaet i raden. kiNummer sendes bare når status er aktiv.
-export function kundeKropp({ status, kiNummer, notat }) {
+// Kroppen til POST /api/oversyn/kunde/{id} fra skjemaet i raden. instruks og kiNummer sendes bare når status er aktiv.
+export function kundeKropp({ status, instruks, kiNummer, notat }) {
   const kropp = { status: utTekst(status), notat: utTekst(notat) };
-  if (kropp.status === 'aktiv' && utTekst(kiNummer)) kropp.kiNummer = utTekst(kiNummer);
+  const i = typeof instruks === 'string' ? instruks.trim() : '';
+  if (kropp.status === 'aktiv' && i) kropp.instruks = i;
+  if (kropp.status === 'aktiv' && i && utTekst(kiNummer)) kropp.kiNummer = utTekst(kiNummer);
   return kropp;
 }
 

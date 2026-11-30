@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS kunde (
   epost                 TEXT NOT NULL DEFAULT '',
   telefon               TEXT NOT NULL DEFAULT '',
   orgnr                 TEXT NOT NULL DEFAULT '',
-  pakke                 TEXT NOT NULL CHECK (pakke IN ('liten', 'middels', 'stor')),
+  pakke                 TEXT NOT NULL CHECK (pakke IN ('ringer', 'agent', 'begge')),
   status                TEXT NOT NULL DEFAULT 'ny'
                         CHECK (status IN ('ny', 'oppsett_mottatt', 'aktiv', 'betaling_feilet', 'stoppet')),
   stripe_kunde_id       TEXT NOT NULL DEFAULT '',

@@ -36,7 +36,7 @@ for (const p of Object.values(PAKKER)) {
   }
   const produkt = await stripe('POST', '/v1/products', {
     name: `Kontorpakken ${p.navn}`,
-    description: `KI-telefonsvarer for små bedrifter. ${p.minutter} minutter samtaler i måneden, ${p.samtidige} samtaler samtidig. Ingen binding.`,
+    description: `${p.kort} Ingen binding.`.slice(0, 250),
     statement_descriptor: 'KONTORPAKKEN',
     metadata: { produkt: 'kontorpakken', pakke: p.id },
   });
@@ -74,9 +74,19 @@ if (endepunkt) {
 }
 
 if (!TEST) {
-  skrivVars({ STRIPE_PRIS_LITEN: priser.liten, STRIPE_PRIS_MIDDELS: priser.middels, STRIPE_PRIS_STOR: priser.stor });
+  skrivVars({ STRIPE_PRIS_RINGER: priser.ringer, STRIPE_PRIS_AGENT: priser.agent, STRIPE_PRIS_BEGGE: priser.begge });
   console.log('Pris-id-ene er skrevet i wrangler.toml [vars].');
 } else {
   console.log(`Test-priser (ikke skrevet i wrangler.toml): ${JSON.stringify(priser)}`);
 }
-console.log(`Vars nå: ${JSON.stringify((({ STRIPE_PRIS_LITEN, STRIPE_PRIS_MIDDELS, STRIPE_PRIS_STOR }) => ({ STRIPE_PRIS_LITEN, STRIPE_PRIS_MIDDELS, STRIPE_PRIS_STOR }))(lesVars()))}`);
+console.log(`Vars nå: ${JSON.stringify((({ STRIPE_PRIS_RINGER, STRIPE_PRIS_AGENT, STRIPE_PRIS_BEGGE }) => ({ STRIPE_PRIS_RINGER, STRIPE_PRIS_AGENT, STRIPE_PRIS_BEGGE }))(lesVars()))}`);
+
+// Gamle Kontorpakken-produkter (pakker som ikke finnes lenger) arkiveres, så de ikke kan bestilles ved et uhell.
+const alleProd = await stripe('GET', '/v1/products?limit=100&active=true');
+for (const prod of alleProd.data || []) {
+  if (prod.metadata?.produkt !== 'kontorpakken' || PAKKER[prod.metadata?.pakke]) continue;
+  const pr = await stripe('GET', `/v1/prices?product=${prod.id}&active=true&limit=10`);
+  for (const x of pr.data || []) await stripe('POST', `/v1/prices/${x.id}`, { active: 'false' });
+  await stripe('POST', `/v1/products/${prod.id}`, { active: 'false' });
+  console.log(`  arkivert gammelt produkt: ${prod.name} (${prod.id})`);
+}

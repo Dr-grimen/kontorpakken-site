@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kontorpakken – telefonsvarer for små bedrifter</title>
-<meta name="description" content="En norsk KI-resepsjonist som tar telefonen når ingen hos dere rekker det, tar imot beskjeder og bestillinger, og sender dem på e-post. Fra 690 kr i måneden. Ingen binding.">
-<meta property="og:title" content="Kontorpakken – telefonsvarer for små bedrifter">
-<meta property="og:description" content="Telefonen blir tatt, også når dere er opptatt. Beskjeden kommer på e-post. Fra 690 kr i måneden, ingen binding.">
+<title>Kontorpakken – KI-ansatte for små bedrifter</title>
+<meta name="description" content="KI-ansatte for små bedrifter: en Ringer som ringer kundene for dere, og en Kontoragent laget for én bestemt jobb. Fra 1 490 kr i måneden. Ingen binding.">
+<meta property="og:title" content="Kontorpakken – KI-ansatte for små bedrifter">
+<meta property="og:description" content="En KI som ringer for dere, og en KI-ansatt laget for akkurat deres jobb. Fra 1 490 kr i måneden, ingen binding.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
@@ -79,144 +79,130 @@ footer{padding-block:26px 40px;font-size:.9rem;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
 .snart{margin-top:40px;padding:18px 20px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);max-width:76ch}
 .snart b{color:var(--fg)}
+.to-kort{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+@media (max-width:760px){.to-kort{grid-template-columns:1fr}}
+.kort{border:1px solid var(--line);border-radius:8px;padding:22px;background:var(--soft)}
+.kort h3{font-size:1.35rem}
+.kort .pris{border:0;padding:0;margin-top:10px;font-family:var(--serif);font-size:1.3rem}
+.kort ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.kort li{margin:6px 0}
+.sam{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:20px;max-width:440px;font-size:.98rem}
+.sam .fra{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sam p{margin:6px 0}.sam b{color:var(--accent)}
+.sam .note{margin-top:14px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.sostre{margin-top:40px;padding:18px 20px;border:1px solid var(--line);border-radius:8px;max-width:76ch}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="#">Kontorpakken <small>Indokalo AS, Vestland</small></a>
-  <nav aria-label="Hovedmeny"><a href="#slik">Slik virker det</a><a href="#dialekt">Dialekt og personvern</a><a href="#priser">Priser</a><a href="#passer">Hvem passer det for</a><a href="#sporsmal">Spørsmål</a><a href="#hvem">Hvem er vi</a></nav>
+  <nav aria-label="Hovedmeny"><a href="#slik">Slik virker det</a><a href="#ansatte">De to KI-ansatte</a><a href="#priser">Priser</a><a href="#passer">Eksempler</a><a href="#sporsmal">Spørsmål</a><a href="#hvem">Hvem er vi</a></nav>
   <a class="btn cta" href="#priser">Bestill</a>
 </div></header>
 
 <section class="hero"><div class="wrap cols">
   <div>
-    <h1>Telefonen blir tatt. Også når dere er opptatt.</h1>
-    <p class="lede">Kontorpakken er en norsk KI-telefonsvarer for små bedrifter. Den svarer når ingen hos dere rekker det, tar imot beskjeder og bestillinger, og sender dem til dere på e-post med en gang.</p>
+    <h1>KI-ansatte for kontoret. Laget for akkurat deres jobb.</h1>
+    <p class="lede">Kontorpakken lager KI-ansatte for små bedrifter. En Ringer som ringer kundene for dere, og en Kontoragent som gjør én bestemt rutinejobb: svarer på e-post, skriver tilbud, fyller ut skjema. Dere forteller oss jobben, vi lager KI-en, og dere bruker den fra uken etter.</p>
     <div class="actions">
       <a class="btn" href="#priser">Se priser</a>
-      <a class="btn ghost" href="demo.html">Se en eksempelsamtale</a>
+      <a class="btn ghost" href="#ansatte">Se hva de gjør</a>
     </div>
     <div class="fakta">
-      <span>Fra 690 kr i måneden. Ingen binding, si opp når dere vil.</span>
-      <span>Dere beholder nummeret dere har. Oppsett på fem minutter.</span>
+      <span>Fra 1 490 kr i måneden. Ingen binding, si opp når dere vil.</span>
+      <span>Klar innen to virkedager. Ingen tekniker, ingen installasjon.</span>
       <span>Snakker norsk og forstår dialekt. Sier alltid at den er en KI.</span>
     </div>
   </div>
-  <div class="beskjed" aria-label="Eksempel på e-posten dere får">
-    <div class="fra">E-post fra telefonsvareren · i dag 14:12</div>
-    <div class="emne">Ny beskjed: Kari Nilsen ønsker befaring</div>
-    <dl>
-      <dt>Hvem</dt><dd>Kari Nilsen, 905 00 000</dd>
-      <dt>Gjelder</dt><dd>Nytt bad, ca. 8 kvm. Ønsker befaring torsdag etter 16:30.</dd>
-      <dt>Avtalt</dt><dd>Ingenting. Hun vet at dere ringer tilbake for å bekrefte.</dd>
-    </dl>
-    <p class="note">Eksempel. Slik ser hver beskjed ut. Dere bestemmer alt selv, KI-en lover ingenting på deres vegne.</p>
+  <div class="sam" aria-label="Eksempel på en samtale med Ringeren">
+    <div class="fra">Ringeren · påminnelse om time · i dag 09:02</div>
+    <p><b>Ringeren:</b> Hei, det er Mia fra Bergen Bilverksted. Jeg er en KI-assistent og ringer for å minne om EU-kontrollen i morgen klokka ni. Passer det fortsatt?</p>
+    <p><b>Kunden:</b> Ja, det passer. Kan jeg levere bilen kvelden før?</p>
+    <p><b>Ringeren:</b> Det kan jeg ikke love, men jeg noterer det, så ringer verkstedet deg i dag for å bekrefte. Takk, og ha en fin dag!</p>
+    <p class="note">Eksempel. Verkstedet får en kort e-post etterpå: hvem, hva de svarte, og hva de lurte på. Ringeren lover ingenting på deres vegne.</p>
   </div>
 </div></section>
 
 <section id="slik"><div class="wrap">
   <h2>Slik virker det</h2>
   <div class="steps">
-    <div class="step"><h3>Dere forteller hva bedriften gjør</h3><p>Dere velger pakke og betaler med kort. Så får dere et kort skjema på e-post: navn, åpningstider, tjenester og hvem som skal få beskjedene. Fem minutter. Ingen tekniker, ingen installasjon.</p></div>
-    <div class="step"><h3>Dere taster én kode på telefonen</h3><p>Koden står i e-posten dere får. Den sender samtaler dere ikke tar, videre til KI-en. Dere svarer som før når dere kan.</p></div>
-    <div class="step"><h3>Beskjedene kommer på e-post</h3><p>Hver samtale blir en kort e-post: hvem ringte, hva det gjaldt, og hva de ønsker. Dere ringer tilbake når det passer.</p></div>
+    <div class="step"><h3>Dere forteller oss jobben</h3><p>Velg pakke og betal med kort. Så får dere et kort skjema på e-post: hva KI-en skal gjøre, litt om bedriften, og hvor resultatene skal sendes. Fem minutter.</p></div>
+    <div class="step"><h3>Vi lager KI-ansatten</h3><p>Vi setter den opp for akkurat deres jobb, prøver den, og sender dere en e-post når den er klar. Innen to virkedager.</p></div>
+    <div class="step"><h3>Dere bruker den</h3><p>Ringeren ringer lista dere sender. Kontoragenten svarer, skriver eller fyller ut, og dere ser over før noe går ut. Vil dere endre noe, svarer dere på en e-post.</p></div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>Hva den gjør, og hva den ikke gjør</h2>
-  <div class="two">
-    <div>
-      <h3>Den gjør</h3>
-      <ul class="plain">
-        <li>Svarer på åpningstider, priser og hva dere tilbyr, slik dere har skrevet det.</li>
-        <li>Tar imot beskjeder med navn og telefonnummer, og leser dem opp for den som ringer før de sendes.</li>
-        <li>Tar imot ønsker om time, befaring eller bestilling, og sier at dere bekrefter.</li>
-        <li>Sier tydelig at den er en KI, og at dere ringer tilbake.</li>
-        <li>Snakker bokmål og forstår bergensk, trøndersk, nordnorsk og andre dialekter.</li>
+<section id="ansatte"><div class="wrap">
+  <h2>De to KI-ansatte</h2>
+  <div class="to-kort">
+    <div class="kort">
+      <h3>Ringeren</h3>
+      <p class="muted" style="margin-top:8px">En KI som ringer for dere. På norsk, høflig, og den sier alltid at den er en KI.</p>
+      <ul>
+        <li>Minner kundene om timer, befaringer og leveringer, og noterer hvem som bekrefter.</li>
+        <li>Følger opp tilbud og forespørsler: «Har dere fått tilbudet, og er det noe dere lurer på?»</li>
+        <li>Ringer en liste dere sender, og dere får en kort e-post per samtale: hvem, hva de sa, hva de lurte på.</li>
+        <li>Lover ingenting på deres vegne. Spørsmål den ikke kan svare på, sender den til dere.</li>
       </ul>
     </div>
-    <div>
-      <h3>Den gjør ikke</h3>
-      <ul class="plain">
-        <li>Lover ingenting på deres vegne. Ingen avtale er avtalt før dere sier det.</li>
-        <li>Finner ikke på svar. Vet den ikke, sier den at dere ringer tilbake.</li>
-        <li>Tar ikke imot kortnummer eller betaling.</li>
-        <li>Lagrer ikke lydopptak av samtalene.</li>
-        <li>Erstatter ikke dere. Den tar bare samtalene dere ellers hadde mistet.</li>
-      </ul>
-    </div>
-  </div>
-</div></section>
-
-<section id="dialekt"><div class="wrap">
-  <h2>Forstår den bergensk?</h2>
-  <div class="two">
-    <div>
-      <p>Det er det første alle spør om, og svaret er: ja, stort sett, og vi har målt det. Vi testet talegjenkjenningen på ekte opptak fra alle tolv dialektområdene i Norge, i telefonkvalitet.</p>
-      <ul class="plain">
-        <li>Tall, ukedager og klokkeslett blir hørt riktig 95–96 % av gangene, uansett dialekt.</li>
-        <li>I den siste prøven forsto KI-en 36 av 40 setninger på dialekt slik folk faktisk sier dem i telefonen.</li>
-        <li>Bergensk og annet vestlandsk er blant de vanskeligste. Derfor leser KI-en alltid navn, nummer og tid tilbake før den sender noe.</li>
-        <li>Er den usikker, spør den igjen. Den gjetter aldri på et telefonnummer.</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Hvor havner det kundene sier?</h3>
-      <ul class="plain">
-        <li>Ingen lydopptak. Samtalen blir ikke lagret som lyd hos oss eller hos leverandøren vår.</li>
-        <li>Teksten fra samtalen lagres ikke. Det som blir igjen, er beskjeden: navn, nummer og hva det gjaldt.</li>
-        <li>Beskjeden slettes hos oss etter 30 dager. Den ligger i deres egen innboks, der dere bestemmer.</li>
-        <li>Databehandleravtalen er en del av <a href="vilkar.html">vilkårene</a>, og alt om personopplysninger står i <a href="personvern.html">personvernerklæringen</a>.</li>
+    <div class="kort">
+      <h3>Kontoragenten</h3>
+      <p class="muted" style="margin-top:8px">En KI-ansatt laget for én bestemt rutinejobb hos dere. Dere bestemmer hvilken.</p>
+      <ul>
+        <li>Svarer på e-poster om priser, åpningstider og hva dere tilbyr, slik dere har skrevet det.</li>
+        <li>Skriver utkast til tilbud fra et par stikkord, i deres form og med deres priser.</li>
+        <li>Fyller ut skjema, oppsummerer dokumenter, eller følger opp etter møter. Én jobb, gjort riktig.</li>
+        <li>Dere ser over før noe sendes, om dere vil. Den finner ikke på svar.</li>
       </ul>
     </div>
   </div>
+  <div class="sostre"><b>Trenger dere en som tar telefonen når den ringer?</b> Det er en annen KI-ansatt, og den heter <a href="https://qat20.com">Qat20</a>: en norsk KI-resepsjonist fra samme selskap. Ringeren ringer ut, Qat20 svarer når kundene ringer inn. Begge sier at de er KI, og begge sender beskjeden til dere på e-post.</div>
 </div></section>
 
 <section id="priser"><div class="wrap">
   <h2>Priser</h2>
   <p class="muted" style="margin-top:8px;max-width:70ch">Månedspris. Betales med kort, og dere får kvittering på e-post hver måned. Indokalo AS er ikke mva-registrert, så prisen er det dere betaler. Ingen oppstartspris, ingen binding.</p>
   <div class="prices">
-    <div class="price"><div class="tag">Liten</div><div class="amt">690 kr<small>/mnd</small></div><ul><li>100 minutter samtaler i måneden</li><li>Eget norsk telefonnummer</li><li>Beskjeder og bestillinger på e-post</li><li>To samtaler samtidig</li></ul><a class="btn ghost" href="/bestill/liten">Bestill Liten</a></div>
-    <div class="price valgt"><div class="tag">Middels · passer de fleste</div><div class="amt">1 190 kr<small>/mnd</small></div><ul><li>300 minutter samtaler i måneden</li><li>Eget norsk telefonnummer</li><li>Beskjeder og bestillinger på e-post</li><li>To samtaler samtidig</li></ul><a class="btn" href="/bestill/middels">Bestill Middels</a></div>
-    <div class="price"><div class="tag">Stor</div><div class="amt">1 990 kr<small>/mnd</small></div><ul><li>600 minutter samtaler i måneden</li><li>Eget norsk telefonnummer</li><li>Beskjeder og bestillinger på e-post</li><li>Fire samtaler samtidig</li></ul><a class="btn ghost" href="/bestill/stor">Bestill Stor</a></div>
+    <div class="price"><div class="tag">Ringeren</div><div class="amt">1 490 kr<small>/mnd</small></div><ul><li>En KI som ringer for dere</li><li>300 minutter samtaler i måneden</li><li>E-post til dere etter hver samtale</li><li>Eget norsk telefonnummer</li></ul><a class="btn ghost" href="/bestill/ringer">Bestill Ringeren</a></div>
+    <div class="price valgt"><div class="tag">Kontoragenten · passer de fleste</div><div class="amt">2 490 kr<small>/mnd</small></div><ul><li>En KI-ansatt laget for én jobb hos dere</li><li>E-post, tilbud, skjema eller oppfølging</li><li>Vi lager den og justerer så lenge dere er kunde</li><li>Klar innen to virkedager</li></ul><a class="btn" href="/bestill/agent">Bestill Kontoragenten</a></div>
+    <div class="price"><div class="tag">Begge</div><div class="amt">3 490 kr<small>/mnd</small></div><ul><li>Ringeren og Kontoragenten sammen</li><li>300 minutter samtaler i måneden</li><li>Satt opp for samme bedrift</li><li>Spar 490 kr i måneden</li></ul><a class="btn ghost" href="/bestill/begge">Bestill Begge</a></div>
   </div>
-  <p class="allepk">Et minutt er ett minutt samtale. En vanlig beskjed tar ett til to minutter. Trykk «Bestill», betal med kort hos Stripe (vår betalingstjeneste), og fyll ut et kort skjema om bedriften. Innen én virkedag er telefonsvareren klar. Dere kan bytte pakke eller si opp når som helst ved å svare på en e-post fra oss.</p>
+  <p class="allepk">Trykk «Bestill», betal med kort hos Stripe (vår betalingstjeneste), og fyll ut et kort skjema om jobben. Innen to virkedager er KI-ansatten klar. Dere kan bytte pakke eller si opp når som helst ved å svare på en e-post fra oss. Vil dere ha flere KI-ansatte, eller en jobb som ikke passer i noen av pakkene, skriv til oss, så gir vi en pris.</p>
 </div></section>
 
 <section id="passer"><div class="wrap">
-  <h2>Hvem passer det for</h2>
-  <p class="muted" style="margin-top:8px">Alle som er på jobb mens telefonen ringer. Noen eksempler fra Bergen:</p>
+  <h2>Eksempler</h2>
+  <p class="muted" style="margin-top:8px">Rutinejobber små bedrifter i Bergen bruker timer på hver uke:</p>
   <div class="passer">
-    <div><b>Snekkere og håndverkere</b><span>Står på stillaset når kunden ringer om et nytt bad. Nå kommer forespørselen på e-post, med nummer.</span></div>
-    <div><b>Bilverksteder</b><span>Hendene er fulle. KI-en tar imot «kan jeg få EU-kontroll torsdag?» og dere bekrefter på kvelden.</span></div>
-    <div><b>Klinikker og salonger</b><span>Timebestilling og avbestilling utenom åpningstid, uten at noen må stå i resepsjonen.</span></div>
-    <div><b>Regnskapskontor og rådgivere</b><span>Kunder som ringer i møtetiden får svar, og dere får en ryddig liste å ringe tilbake fra.</span></div>
-    <div><b>Transport, renhold og utleie</b><span>Prisforespørsler og bookinger samlet på ett sted, også i helgen.</span></div>
-    <div><b>Butikker</b><span>«Har dere åpent i dag?» og «har dere den på lager?» blir besvart uten at dere forlater kassen.</span></div>
+    <div><b>Bilverksteder</b><span>Ringeren minner om EU-kontroll og service, og noterer hvem som bekrefter. Kontoragenten svarer på «hva koster et dekkskift?»</span></div>
+    <div><b>Snekkere og håndverkere</b><span>Ringeren følger opp tilbudene som ble sendt forrige uke. Kontoragenten skriver tilbudsutkast fra stikkord.</span></div>
+    <div><b>Klinikker og salonger</b><span>Ringeren bekrefter morgendagens timer og fyller ledige plasser fra ventelista.</span></div>
+    <div><b>Regnskapskontor og rådgivere</b><span>Kontoragenten svarer på vanlige kundespørsmål på e-post og samler det den ikke kan svare på, til dere.</span></div>
+    <div><b>Transport, renhold og utleie</b><span>Ringeren bekrefter oppdrag og leveringstider. Kontoragenten fyller ut bestillingsskjema og oppsummerer.</span></div>
+    <div><b>Butikker og nettbutikker</b><span>Kontoragenten svarer på «har dere den på lager?» og «når kommer pakken?» ut fra det dere har gitt den.</span></div>
   </div>
 </div></section>
 
 <section id="sporsmal"><div class="wrap">
   <h2>Spørsmål vi får</h2>
   <div class="faq">
-    <details><summary>Må vi bytte telefonnummer?</summary><p>Nei. Dere beholder nummeret kundene kjenner. Dere taster én kode på telefonen, så går samtaler dere ikke tar, videre til KI-en. Koden kan slås av igjen når som helst.</p></details>
-    <details><summary>Hva skjer med personopplysningene?</summary><p>Samtalen lagres ikke som lyd. Det som sendes dere, er navn, nummer og beskjeden. Den som ringer får høre at det er en automatisk assistent. Detaljene står i <a href="personvern.html">personvernerklæringen</a>.</p></details>
-    <details><summary>Hva om KI-en ikke vet svaret?</summary><p>Da finner den ikke på noe. Den sier at dere ringer tilbake, og legger spørsmålet i e-posten til dere.</p></details>
-    <details><summary>Kan vi prøve før vi betaler?</summary><p>På <a href="demo.html">demosiden</a> kan dere legge inn bedriften og se hvordan en samtale går, uten å betale. Selve telefonen kobles til når dere har valgt pakke. Dere kan si opp etter første måned om det ikke passer.</p></details>
+    <details><summary>Hva kan Kontoragenten egentlig gjøre?</summary><p>Én rutinejobb som i dag tar tid: svare på e-post, skrive tilbudsutkast, fylle ut skjema, oppsummere, følge opp. Dere beskriver jobben i skjemaet, vi lager KI-en for den og prøver den før dere får den. Er jobben for stor eller for åpen, sier vi det ærlig før dere betaler for mer.</p></details>
+    <details><summary>Lover KI-en noe på våre vegne?</summary><p>Nei. Den sier alltid at den er en KI, den finner ikke på svar, og den bekrefter ingen avtale. Vet den ikke, sender den spørsmålet til dere. Dere kan også velge at dere ser over alt før det sendes.</p></details>
+    <details><summary>Forstår Ringeren dialekt?</summary><p>Ja, stort sett. Vi har testet talegjenkjenningen på ekte opptak fra alle dialektområdene i Norge, i telefonkvalitet. Tall, ukedager og klokkeslett blir hørt riktig 95–96 % av gangene. Er den usikker, spør den igjen.</p></details>
+    <details><summary>Hva skjer med personopplysningene?</summary><p>Samtaler lagres ikke som lyd. Det som sendes dere, er navn, nummer og hva det gjaldt. Beskjeder slettes hos oss etter 30 dager. Alt står i <a href="personvern.html">personvernerklæringen</a>, og databehandleravtalen er en del av <a href="vilkar.html">vilkårene</a>.</p></details>
+    <details><summary>Kan vi prøve før vi betaler?</summary><p>Dere kan si opp etter første måned om det ikke passer, uten binding. Og har Erik, KI-assistenten vår, ringt dere? Da har dere allerede hørt Ringeren: han er en av dem.</p></details>
+    <details><summary>Hvordan betaler vi?</summary><p>Med kort, månedlig. Betalingen går gjennom Stripe, og dere får kvittering på e-post hver måned med fakturaen som PDF. Faktura til bedriften kan avtales på e-post.</p></details>
     <details><summary>Hvordan sier vi opp?</summary><p>Svar på en hvilken som helst e-post fra oss og skriv at dere vil avslutte, så stopper vi abonnementet samme dag. Det er ingen bindingstid, og dere betaler aldri for mer enn måneden dere er inne i.</p></details>
-    <details><summary>Hvordan betaler vi?</summary><p>Med kort, månedlig. Betalingen går gjennom Stripe, og dere får kvittering på e-post hver måned. Faktura til bedriften kan avtales på e-post.</p></details>
-    <details><summary>Hvem står bak?</summary><p>Indokalo AS, org.nr. 937 822 553, Vestland. Telefonsvareren har tatt ekte samtaler på norsk siden november 2026. Spørsmål: <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a>.</p></details>
+    <details><summary>Hvem står bak?</summary><p>Indokalo AS, org.nr. 937 822 553, Vestland. Vi lager også <a href="https://qat20.com">Qat20</a>, KI-resepsjonisten som tar telefonen for bedrifter. Spørsmål: <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a>.</p></details>
   </div>
-  <div class="snart"><b>På vei i 2027:</b> flere KI-ansatte i samme pakke. En som svarer på e-posten, en som leser dokumenter og fyller ut skjema, og en som følger opp etter hvert møte. Vil dere ha beskjed når de er klare? Send en e-post til <a href="mailto:hei@dataindokalo.site?subject=Kontorpakken%202027">hei@dataindokalo.site</a>.</div>
 </div></section>
 
 <section id="hvem"><div class="wrap">
   <h2>Hvem er vi</h2>
   <div class="two" style="align-items:start">
     <div>
-      <p>Kontorpakken er laget av Indokalo AS, et lite selskap i Vestland. Sondre Grimen startet det fordi han så hvor mange småbedrifter som mister jobber på telefoner ingen rekker å ta.</p>
-      <p style="margin-top:12px">Vi er nye. Telefonsvareren vår har tatt ekte samtaler på norsk siden november 2026, og vi har ingen kjendiskunder å vise til ennå. Derfor har vi ingen binding og ingen oppstartspris: dere skal kunne prøve en måned og slutte om det ikke passer.</p>
+      <p>Kontorpakken er laget av Indokalo AS, et lite selskap i Vestland. Sondre Grimen startet det fordi han så hvor mye tid småbedrifter bruker på telefoner, e-poster og tilbud som er rutine, og hvor lite som skal til for at en KI tar den jobben.</p>
+      <p style="margin-top:12px">Vi er nye. Teknologien bak har tatt ekte samtaler på norsk siden november 2026, og vi har ingen kjendiskunder å vise til ennå. Derfor har vi ingen binding og ingen oppstartspris: dere skal kunne prøve en måned og slutte om det ikke passer.</p>
       <p style="margin-top:12px">Har dere spørsmål, svarer Sondre selv på <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a>.</p>
     </div>
     <div>
@@ -228,14 +214,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 <section id="kontakt"><div class="wrap">
   <h2>Kontakt</h2>
   <div class="kontakt">
-    <div><p class="stor">hei@dataindokalo.site</p><p class="muted">Vi svarer innen en arbeidsdag. Skriv gjerne hva bedriften gjør og hvor mange samtaler dere tror dere mister i uka, så svarer vi konkret.</p></div>
-    <div><p class="stor">Prøv en demo</p><p class="muted">På <a href="demo.html">demosiden</a> kan dere legge inn bedriften og se hvordan en samtale går. Den ekte telefonsvareren kobles til når dere har <a href="#priser">bestilt</a>.</p></div>
+    <div><p class="stor">hei@dataindokalo.site</p><p class="muted">Vi svarer innen en arbeidsdag. Skriv gjerne hvilken rutinejobb som stjeler mest tid hos dere, så svarer vi konkret på om en KI kan ta den.</p></div>
+    <div><p class="stor">Vil dere at vi ringer?</p><p class="muted">Send oss nummeret deres på e-post, så ringer Sondre. Eller Erik, så får dere høre Ringeren selv.</p></div>
   </div>
 </div></section>
 
 <footer><div class="wrap">
   <span>© 2026 Indokalo AS · org.nr. 937 822 553 · Vestland</span>
-  <span><a href="vilkar.html">Vilkår</a> · <a href="personvern.html">Personvern</a> · <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a></span>
+  <span><a href="vilkar.html">Vilkår</a> · <a href="personvern.html">Personvern</a> · <a href="https://qat20.com">Qat20</a> · <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a></span>
 </div></footer>
 </body>
 </html>

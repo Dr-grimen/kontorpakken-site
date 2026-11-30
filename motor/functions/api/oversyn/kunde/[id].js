@@ -1,5 +1,5 @@
-// POST /api/oversyn/kunde/{id} { status?, kiNummer?, notat?, sendIgjen? }
-//   status 'aktiv' med kiNummer: telefonsvareren er koblet til -> kunden får e-posten med nummeret og kodene.
+// POST /api/oversyn/kunde/{id} { status?, instruks?, kiNummer?, notat?, sendIgjen? }
+//   status 'aktiv' med instruks (hvordan KI-ansatten brukes, valgfritt kiNummer for Ringeren): kunden får «klar»-e-posten.
 //   sendIgjen 'velkomst': velkomst-e-posten (med oppsett-lenken) sendes på nytt.
 import { ok, feil, lesJson, sammeOpphav } from '../../../../kjerne/svar.js';
 import { krevAdmin } from '../../../../kjerne/okt.js';
@@ -29,13 +29,20 @@ export async function endreKunde({ request, env, params }, { na = Date.now(), fe
   }
   if (typeof d.notat === 'string') felt.notat = d.notat.replace(/\s+/g, ' ').trim().slice(0, 500);
 
-  if (d.status === 'aktiv' && d.kiNummer !== undefined) {
-    const nummer = normaliserNummer(typeof d.kiNummer === 'string' ? d.kiNummer : '');
-    if (!nummer.ok) return feil(400, 'ugyldig', nummer.feil, { felt: { kiNummer: nummer.feil } });
+  const instruks = typeof d.instruks === 'string' ? d.instruks.replace(/\r\n?/g, '\n').trim().slice(0, 3000) : '';
+  if (d.status === 'aktiv' && instruks) {
+    let visning = '';
+    if (typeof d.kiNummer === 'string' && d.kiNummer.trim()) {
+      const nummer = normaliserNummer(d.kiNummer);
+      if (!nummer.ok) return feil(400, 'ugyldig', nummer.feil, { felt: { kiNummer: nummer.feil } });
+      visning = nummer.visning;
+    }
     if (erEpostadresse(kunde.epost)) {
-      const e = klarEpost({ firma: kunde.firma, kontakt: kunde.kontakt, kiNummer: nummer.visning });
+      const e = klarEpost({ firma: kunde.firma, kontakt: kunde.kontakt, pakkeNavn: pakke(kunde.pakke)?.navn || '', instruks, kiNummer: visning });
       sendt = await sendEpost(env, { til: kunde.epost, emne: e.emne, tekst: e.tekst, html: e.html, kundeId: kunde.id, naMs: na }, valg);
     }
+  } else if (d.status === 'aktiv' && d.kiNummer !== undefined && !instruks) {
+    return feil(400, 'ugyldig', 'Skriv hvordan KI-ansatten brukes (instruks) før du sender «klar»-e-posten.', { felt: { instruks: 'Skriv hvordan KI-ansatten brukes.' } });
   }
   if (d.sendIgjen === 'velkomst') {
     if (!erEpostadresse(kunde.epost)) return feil(409, 'mangler_epost', 'Kunden har ingen e-postadresse.');

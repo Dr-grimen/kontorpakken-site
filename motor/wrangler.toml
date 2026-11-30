@@ -32,9 +32,9 @@ EPOST_NAMN = "Kontorpakken"
 # Sondre får beskjed hit om nye kunder og oppsett. Tom = bare i oversynet.
 VARSEL_EPOST = ""
 # Stripe-prisene (price_…) for pakkene. Skrives av verktoy/oppsett-stripe.mjs.
-STRIPE_PRIS_LITEN = "price_1UhaTDCYQ9vDpJ2I5QMXhPXe"
-STRIPE_PRIS_MIDDELS = "price_1UhaTFCYQ9vDpJ2I7v8nOeXI"
-STRIPE_PRIS_STOR = "price_1UhaTGCYQ9vDpJ2IBl7Iy5yh"
+STRIPE_PRIS_RINGER = "price_1UhaqMCYQ9vDpJ2IGkxQPAbe"
+STRIPE_PRIS_AGENT = "price_1UhaqNCYQ9vDpJ2I6MEUUphw"
+STRIPE_PRIS_BEGGE = "price_1UhaqOCYQ9vDpJ2IVy5JiReY"
 # «av»: Indokalo AS selger selv, uten mva. (ikke Stripe sin «Managed Payments»).
 STRIPE_MANAGED_PAYMENTS = "av"
 

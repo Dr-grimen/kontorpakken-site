@@ -29,7 +29,8 @@ test('agenten: Erik sier han er en KI, bokmål, verktøyet med, korte samtaler, 
   assert.doesNotMatch(tekst, NYNORSK);
   assert.doesNotMatch(tekst, /qat20/i);
   assert.match(tekst, /dataindokalo\.site/);
-  assert.match(tekst, /690 kroner/);
+  assert.match(tekst, /1 490 kroner/);
+  assert.doesNotMatch(tekst, /telefonsvarer/i);
   assert.match(tekst, /\{\{firma\}\}/);
   assert.doesNotMatch(HILSEN, NYNORSK);
   assert.equal('tool_ids' in byggSalsAgent({ ...env, ELEVENLABS_UTRINGING_VERKTOY_ID: '' }).conversation_config.agent.prompt, false);

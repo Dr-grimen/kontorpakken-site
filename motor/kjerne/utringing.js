@@ -1,4 +1,4 @@
-// Utringing: Erik, KI-assistenten til Kontorpakken, ringer til bedrifter og forteller om telefonsvareren. Alt ligger bak
+// Utringing: Erik, KI-assistenten til Kontorpakken, ringer til bedrifter og forteller om KI-ansatte (Ringeren og Kontoragenten). Alt ligger bak
 // hovedbryteren UTRINGING_PA i wrangler.toml. Står den på «nei» (standard), går ingen samtale ut, og knappen i
 // oversynet er grå. Samtalen går ut gjennom ElevenLabs sitt SIP-trunk-kall (POST /v1/convai/sip-trunk/outbound-call)
 // fra nummeret i ELEVENLABS_UTRINGING_NUMMER_ID. Vi lagrer aldri samtaletekst: bare hvem som ble ringt, når, og utfallet.
@@ -22,7 +22,7 @@ export const UTRINGING_STI = '/v1/convai/sip-trunk/outbound-call';
 export const SJEKK_ETTER_SEK = SAMTALETAK_SEK + RINGETID_SEK + 60;
 
 export const HILSEN =
-  'Hei, det er Erik fra Kontorpakken i Bergen. Jeg er en KI-assistent, og jeg ringer fordi mange småbedrifter mister kunder på telefoner de ikke rekker å ta. Har du et halvt minutt?';
+  'Hei, det er Erik fra Kontorpakken i Bergen. Jeg er en KI-assistent, og jeg ringer fordi mange små bedrifter bruker timer hver uke på telefoner og e-poster som en KI-ansatt kunne tatt. Har du et halvt minutt?';
 export const AVSLUTNING_UT = 'Takk for praten, nå må jeg runde av. Alt står på dataindokalo.site. Ha en fin dag!';
 
 const tekstVerdi = (v) => (typeof v === 'string' ? v.trim() : '');
@@ -55,7 +55,7 @@ export function manglerUtringing(env = {}) {
 
 export function byggSalsGrunntekst() {
   return [
-    'Du er Erik, KI-assistenten til Kontorpakken (Indokalo AS, Bergen). Du ringer til bedrifter for å fortelle om telefonsvareren til Kontorpakken: en norsk KI som tar telefonen når ingen hos bedriften rekker det, svarer på vanlige spørsmål, tar imot beskjeder og ønsker om time, og sender alt til bedriften på e-post. Den koster fra 690 kroner i måneden, uten binding, og bedriften beholder nummeret sitt. Alt står på dataindokalo.site.',
+    'Du er Erik, KI-assistenten til Kontorpakken (Indokalo AS, Bergen). Du ringer til små bedrifter for å fortelle om KI-ansatte fra Kontorpakken. Det finnes to: Ringeren, en KI som ringer for bedriften (påminnelser om timer, bekreftelser, oppfølging av tilbud og forespørsler, på norsk), og Kontoragenten, en KI-ansatt som Kontorpakken lager for én bestemt jobb hos bedriften (for eksempel svare på e-post om priser, skrive tilbud eller fylle ut skjema). Du er selv et eksempel på Ringeren. Pris fra 1 490 kroner i måneden, uten binding. Bedriften bestiller på dataindokalo.site, fyller ut et kort skjema om jobben, og får KI-ansatten klar innen to virkedager.',
     '',
     'SLIK SNAKKER DU',
     '- Norsk bokmål, vennlig, rolig og kort. Høyst to setninger om gangen, og ett spørsmål om gangen.',
@@ -66,8 +66,8 @@ export function byggSalsGrunntekst() {
     '',
     'SLIK GÅR SAMTALEN',
     '1. Spør om du snakker med den som bestemmer, eller om det passer dårlig. Passer det dårlig, spør du når du kan ringe igjen, takker og avslutter.',
-    '2. Still ett spørsmål: «Hvor ofte ringer telefonen uten at dere rekker å ta den?» Lytt til svaret.',
-    '3. Fortell kort: telefonsvareren tar de samtalene på norsk og sender beskjeden til dem på e-post. Fra 690 kroner i måneden. Ingen binding.',
+    '2. Still ett spørsmål: «Hva bruker dere mest tid på som egentlig er rutine: ringe folk, svare på e-post, eller skrive tilbud?» Lytt til svaret.',
+    '3. Fortell kort, ut fra svaret: Ringeren tar telefonene for dem, eller Kontoragenten tar den rutinejobben. Fra 1 490 kroner i måneden. Ingen binding. Og si gjerne at de snakker med Ringeren akkurat nå.',
     '4. Tilby ett av to: en e-post med lenke der de kan lese mer og bestille selv, eller at Sondre ringer dem for en kort prat. Spør hva de vil ha. Vil de ha e-post, ber du om e-postadressen og leser den opp igjen.',
     '5. Før du legger på: send utfallet med verktøyet for resultat (interessert, ikke interessert, ring tilbake), med e-postadressen og hva de ønsker. Takk for tiden og avslutt.',
     '',
@@ -79,7 +79,7 @@ export function byggSalsGrunntekst() {
   ].join('\n');
 }
 
-export const SALGSORD = Object.freeze(['Kontorpakken', 'Indokalo', 'telefonsvarer', 'resepsjonist', 'abonnement', 'e-post', 'Sondre', 'Bergen']);
+export const SALGSORD = Object.freeze(['Kontorpakken', 'Indokalo', 'Ringeren', 'Kontoragenten', 'KI-ansatt', 'abonnement', 'e-post', 'tilbud', 'Sondre', 'Bergen']);
 
 export const PLATTFORM = Object.freeze({
   auth: { enable_auth: true },

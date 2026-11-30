@@ -20,15 +20,15 @@ const brevoOk = () => fakeFetch(() => ({ status: 201, body: {} }));
 test('bestill: 303 til Stripe, ukjent pakke til prisene, feil hos Stripe til feilsiden', async () => {
   const env = await lagMiljo();
   const hent = fakeFetch(() => ({ status: 200, body: { id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' } }));
-  const { svar } = await kall(startBestilling, '/api/bestill?pakke=stor', env, { fetch: hent });
+  const { svar } = await kall(startBestilling, '/api/bestill?pakke=begge', env, { fetch: hent });
   assert.equal(svar.status, 303);
   assert.equal(svar.headers.get('Location'), 'https://checkout.stripe.com/c/pay/cs_1');
-  assert.match(hent.kall[0].init.body, /price_stor00000001/);
+  assert.match(hent.kall[0].init.body, /price_begge0000001/);
   const u = await kall(startBestilling, '/api/bestill?pakke=gull', env, { fetch: hent });
   assert.equal(u.svar.headers.get('Location'), 'https://dataindokalo.site/#priser');
-  const f = await kall(startBestilling, '/api/bestill?pakke=liten', env, { fetch: fakeFetch(() => ({ status: 500, body: {} })) });
+  const f = await kall(startBestilling, '/api/bestill?pakke=ringer', env, { fetch: fakeFetch(() => ({ status: 500, body: {} })) });
   assert.equal(f.svar.headers.get('Location'), 'https://dataindokalo.site/bestill-feil.html');
-  const n = await kall(startBestilling, '/api/bestill?pakke=liten', { ...env, STRIPE_SECRET_KEY: '' }, { fetch: hent });
+  const n = await kall(startBestilling, '/api/bestill?pakke=ringer', { ...env, STRIPE_SECRET_KEY: '' }, { fetch: hent });
   assert.equal(n.svar.headers.get('Location'), 'https://dataindokalo.site/bestill-feil.html');
 });
 
@@ -61,7 +61,8 @@ async function kundeMedKode(env, hent) {
 
 const OPPSETT = Object.freeze({
   kontakt: 'Kari Nordmann',
-  tjenester: 'Snekker. Bad, kjøkken og terrasser. Befaring er gratis.',
+  jobb: 'Ringe kunder som har fått tilbud, og høre om de vil gå videre.',
+  om: 'Snekker. Bad, kjøkken og terrasser. Befaring er gratis.',
   apningstider: 'Mandag–fredag 07–16',
   beskjedTil: 'Post@Firma.Eksempel',
   telefon: '55 00 12 34',
@@ -83,12 +84,14 @@ test('oppsett: CORS bare for nettsiden, ukjent kode 404, feil felt 400, så lagr
   const hent1 = await kall(hentOppsett, `/api/oppsett?kode=${k.kode}`, env, fraNettsiden);
   assert.equal(hent1.svar.status, 200);
   assert.equal(hent1.data.kunde.firma, 'Bergen Snekkerservice AS');
-  assert.equal(hent1.data.kunde.pakke, 'Middels');
+  assert.equal(hent1.data.kunde.pakke, 'Kontoragenten');
   assert.equal(hent1.data.kunde.oppsett, null);
 
-  const feil = await kall(sendOppsett, '/api/oppsett', env, { ...fraNettsiden, metode: 'POST', kropp: { kode: k.kode, tjenester: '', apningstider: 'x', beskjedTil: 'tull', telefon: '1' }, fetch: hent });
+  const feil = await kall(sendOppsett, '/api/oppsett', env, { ...fraNettsiden, metode: 'POST', kropp: { kode: k.kode, jobb: '', om: 'x', beskjedTil: 'tull', telefon: '1' }, fetch: hent });
   assert.equal(feil.svar.status, 400);
-  assert.deepEqual(Object.keys(feil.data.feil.felt).sort(), ['beskjedTil', 'telefon', 'tjenester']);
+  assert.deepEqual(Object.keys(feil.data.feil.felt).sort(), ['beskjedTil', 'jobb', 'telefon']);
+  const utenTelefon = lesOppsettInn({ ...OPPSETT, telefon: '' });
+  assert.equal(utenTelefon.ok, true, 'telefon er valgfritt');
   for (const t of Object.values(feil.data.feil.felt)) assert.doesNotMatch(t, NYNORSK);
 
   const ok = await kall(sendOppsett, '/api/oppsett', env, { ...fraNettsiden, metode: 'POST', kropp: { kode: k.kode, ...OPPSETT }, fetch: hent });
@@ -141,7 +144,7 @@ test('oversyn: krever innlogging; viser kunder, utboks og utringing', async () =
   const { svar, data } = await kall(hentOversyn, '/api/oversyn', env, { kake, fetch: hent });
   assert.equal(svar.status, 200);
   assert.equal(data.kunder.length, 1);
-  assert.equal(data.kunder[0].pakkeNavn, 'Middels');
+  assert.equal(data.kunder[0].pakkeNavn, 'Kontoragenten');
   assert.equal(data.kunder[0].status, 'ny');
   assert.match(data.kunder[0].oppsettLenke, /^https:\/\/dataindokalo\.site\/oppsett\.html\?kode=[a-z0-9]{24}$/);
   assert.equal(data.utboks.length, 1);
@@ -150,25 +153,28 @@ test('oversyn: krever innlogging; viser kunder, utboks og utringing', async () =
   assert.equal(data.nettside, 'https://dataindokalo.site');
 });
 
-test('kunde: status aktiv med nummer sender «klar»-e-posten; velkomst på nytt; ugyldig status', async () => {
+test('kunde: status aktiv med instruks sender «klar»-e-posten; velkomst på nytt; ugyldig status', async () => {
   const env = await lagMiljo();
   const hent = brevoOk();
   const k = await kundeMedKode(env, hent);
   const kake = await innlogget(env);
-  const r = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { status: 'aktiv', kiNummer: '56 99 40 18', notat: 'Koblet til' }, fetch: hent });
+  const utenInstruks = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { status: 'aktiv', kiNummer: '56 99 40 18' }, fetch: hent });
+  assert.equal(utenInstruks.svar.status, 400, 'nummer uten instruks');
+  const r = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { status: 'aktiv', instruks: 'Send lista med hvem som skal ringes til hei@dataindokalo.site hver morgen.', kiNummer: '56 99 40 18', notat: 'Klar' }, fetch: hent });
   assert.equal(r.svar.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.kunde.status, 'aktiv');
-  assert.equal(r.data.kunde.notat, 'Koblet til');
+  assert.equal(r.data.kunde.notat, 'Klar');
   assert.equal(r.data.sendt.sendt, true);
-  const klar = await rader(env, "SELECT tekst FROM utboks WHERE emne LIKE 'Telefonsvareren er klar%'");
+  const klar = await rader(env, "SELECT tekst FROM utboks WHERE emne LIKE 'Kontoragenten er klar%'");
   assert.equal(klar.length, 1);
-  assert.match(klar[0].tekst, /\*\*61\*56994018#/);
+  assert.match(klar[0].tekst, /Send lista med hvem som skal ringes/);
+  assert.match(klar[0].tekst, /ringer fra 56 99 40 18/);
   const v = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { sendIgjen: 'velkomst' }, fetch: hent });
   assert.equal(v.svar.status, 200);
   assert.equal((await rader(env, "SELECT id FROM utboks WHERE emne LIKE 'Velkommen%'")).length, 2);
   const u = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { status: 'tull' } });
   assert.equal(u.svar.status, 400);
-  const n = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { status: 'aktiv', kiNummer: '12' } });
+  const n = await kall(endreKunde, `/api/oversyn/kunde/${k.id}`, env, { kake, params: { id: k.id }, metode: 'POST', kropp: { status: 'aktiv', instruks: 'x', kiNummer: '12' } });
   assert.equal(n.svar.status, 400);
   const x = await kall(endreKunde, '/api/oversyn/kunde/finnes-ikke', env, { kake, params: { id: 'finnes-ikke' }, metode: 'POST', kropp: { status: 'aktiv' } });
   assert.equal(x.svar.status, 404);
@@ -264,7 +270,7 @@ test('utringing: utfallet fra Erik, så e-posten med lenke', async () => {
   assert.ok(e.data.rad.epostSendt);
   const ut = await rader(env, 'SELECT til, emne, tekst FROM utboks');
   assert.equal(ut[0].til, 'post@firma.eksempel');
-  assert.match(ut[0].emne, /Telefonsvareren vi snakket om – Bergen Snekkerservice AS/);
+  assert.match(ut[0].emne, /KI-ansatte vi snakket om – Bergen Snekkerservice AS/);
   assert.match(ut[0].tekst, /Hei, Ole!/);
   const rad2 = await medBedrift(env, kake);
   const ingen = await kall(sendPitch, `/api/oversyn/utringing/${rad2.id}/epost`, env, { kake, params: { id: rad2.id }, metode: 'POST', kropp: {}, fetch: hent });
