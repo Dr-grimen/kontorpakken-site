@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="/stil.css?v=20261130-1">
+<meta name="robots" content="noindex">
+<title>Fortell oss om bedriften – Kontorpakken</title>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="/">Kontorpakken <small>Indokalo AS, Vestland</small></a>
+  <nav aria-label="Hovedmeny"><a href="/#slik">Slik virker det</a><a href="/#priser">Priser</a><a href="/#sporsmal">Spørsmål</a><a href="/#kontakt">Kontakt</a></nav>
+</div></header>
+<main><div class="wrap tekst">
+  <h1>Fortell oss om bedriften</h1>
+  <p class="lede" id="intro">Dette er det telefonsvareren trenger for å svare riktig. Det tar fem minutter, og dere kan endre alt senere ved å åpne den samme lenken igjen.</p>
+  <p class="melding feil" id="side-feil" hidden></p>
+  <form id="skjema" novalidate hidden>
+    <div class="boks" id="hvem"></div>
+    <div class="felt">
+      <label for="kontakt">Kontaktperson</label>
+      <input id="kontakt" name="kontakt" type="text" maxlength="80" autocomplete="name">
+      <span class="feil" data-feil="kontakt"></span>
+    </div>
+    <div class="felt">
+      <label for="tjenester">Hva gjør bedriften, og hva bør telefonsvareren vite?</label>
+      <span class="hint">Tjenester, omtrentlige priser, hva dere ikke gjør, og hva den som ringer oftest lurer på. Skriv som dere ville forklart det til en ny ansatt.</span>
+      <textarea id="tjenester" name="tjenester" maxlength="2000" required></textarea>
+      <span class="feil" data-feil="tjenester"></span>
+    </div>
+    <div class="felt">
+      <label for="apningstider">Åpningstider</label>
+      <span class="hint">For eksempel «mandag til fredag 07–16, stengt i helgen».</span>
+      <input id="apningstider" name="apningstider" type="text" maxlength="500" required>
+      <span class="feil" data-feil="apningstider"></span>
+    </div>
+    <div class="felt">
+      <label for="telefon">Telefonnummeret kundene ringer i dag</label>
+      <span class="hint">Nummeret dere skal viderekoble fra. Dere beholder det.</span>
+      <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" required>
+      <span class="feil" data-feil="telefon"></span>
+    </div>
+    <div class="felt">
+      <label for="beskjedTil">E-postadressen som skal få beskjedene</label>
+      <span class="hint">Hver samtale blir en kort e-post hit.</span>
+      <input id="beskjedTil" name="beskjedTil" type="email" autocomplete="email" required>
+      <span class="feil" data-feil="beskjedTil"></span>
+    </div>
+    <div class="felt">
+      <label for="adresse">Adresse (valgfritt)</label>
+      <input id="adresse" name="adresse" type="text" maxlength="200" autocomplete="street-address">
+    </div>
+    <div class="felt">
+      <label for="annet">Annet dere vil at telefonsvareren skal si eller ikke si (valgfritt)</label>
+      <textarea id="annet" name="annet" maxlength="1000"></textarea>
+    </div>
+    <p class="melding" id="melding" aria-live="polite"></p>
+    <p style="margin-top:18px"><button class="btn" type="submit" id="send">Send oppsettet</button></p>
+  </form>
+</div></main>
+<footer><div class="wrap">
+  <span>© 2026 Indokalo AS · org.nr. 937 822 553 · Vestland</span>
+  <span><a href="/vilkar.html">Vilkår</a> · <a href="/personvern.html">Personvern</a> · <a href="mailto:hei@dataindokalo.site">hei@dataindokalo.site</a></span>
+</div></footer>
+<script>
+(function () {
+  var MOTOR = 'https://kontorpakken-motor.pages.dev';
+  var $ = function (id) { return document.getElementById(id); };
+  var kode = new URLSearchParams(location.search).get('kode') || '';
+  var FELT = ['kontakt', 'tjenester', 'apningstider', 'telefon', 'beskjedTil', 'adresse', 'annet'];
+  function visFeil(tekst) { var el = $('side-feil'); el.textContent = tekst || ''; el.hidden = !tekst; }
+  function feltFeil(felt) {
+    document.querySelectorAll('[data-feil]').forEach(function (el) { el.textContent = (felt && felt[el.dataset.feil]) || ''; });
+  }
+  function melding(tekst, ok) { var el = $('melding'); el.textContent = tekst || ''; el.className = 'melding ' + (ok ? 'ok' : 'feil'); }
+  function tekstFra(status, data) {
+    if (data && data.feil && data.feil.melding) return data.feil.melding;
+    if (status === 0) return 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.';
+    return 'Noe gikk galt (' + status + '). Prøv igjen om litt.';
+  }
+  async function api(metode, sti, kropp) {
+    var init = { method: metode, headers: {} };
+    if (kropp) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(kropp); }
+    try {
+      var svar = await fetch(MOTOR + sti, init);
+      var data = null;
+      try { data = await svar.json(); } catch (e) { data = null; }
+      return { status: svar.status, data: data };
+    } catch (e) { return { status: 0, data: null }; }
+  }
+  async function start() {
+    if (!/^[a-z0-9]{16,40}$/.test(kode)) { visFeil('Lenken mangler koden fra e-posten. Åpne lenken i velkomst-e-posten på nytt, eller skriv til hei@dataindokalo.site.'); return; }
+    var r = await api('GET', '/api/oppsett?kode=' + encodeURIComponent(kode));
+    if (r.status !== 200 || !r.data || !r.data.ok) { visFeil(tekstFra(r.status, r.data)); return; }
+    var k = r.data.kunde;
+    $('hvem').textContent = (k.firma || 'Bedriften') + ' · pakken ' + k.pakke + (k.oppsett ? ' · oppsettet er sendt inn før, dere kan endre det her' : '');
+    if (k.kontakt) $('kontakt').value = k.kontakt;
+    if (k.oppsett) FELT.forEach(function (f) { if (k.oppsett[f]) $(f).value = k.oppsett[f]; });
+    $('skjema').hidden = false;
+  }
+  $('skjema').addEventListener('submit', async function (h) {
+    h.preventDefault();
+    feltFeil(null); melding('');
+    var kropp = { kode: kode };
+    FELT.forEach(function (f) { kropp[f] = $(f).value; });
+    $('send').disabled = true;
+    var r = await api('POST', '/api/oppsett', kropp);
+    $('send').disabled = false;
+    if (r.status === 200 && r.data && r.data.ok) {
+      melding(r.data.forsteGang ? 'Takk! Oppsettet er sendt. Dere får en e-post når telefonsvareren er klar, innen én virkedag.' : 'Endringene er lagret.', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (r.data && r.data.feil && r.data.feil.felt) { feltFeil(r.data.feil.felt); melding('Se over feltene som er merket.', false); return; }
+    melding(tekstFra(r.status, r.data), false);
+  });
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+:root{--bg:#fff;--fg:#17191c;--muted:#5a6068;--line:#dfe3e8;--soft:#f3f5f8;--accent:#1f4e8c;--accent-ink:#fff;--ok:#1b6e3a;--varm:#b7791f;--feil:#b42318;--sans:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121416;--fg:#eceef0;--muted:#a3abb4;--line:#2b3138;--soft:#1a1e23;--accent:#6ea2e8;--accent-ink:#0d1a2b;--ok:#6fcf8a;--varm:#e2b457;--feil:#f08c84;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:1rem;line-height:1.5}
+a{color:var(--accent)}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.2rem;margin:0 0 6px}
+p{margin:0 0 10px}
+.ramme{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.ramme.smal{max-width:560px;padding-top:60px}
+.topp{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.topp .fyll{flex:1}
+.dempa{color:var(--muted)}
+.knapp{display:inline-block;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.knapp--lys{background:transparent;color:var(--accent)}
+.knapp--liten{padding:5px 10px;font-size:.9rem}
+.knapp[disabled]{opacity:.5;cursor:default}
+.felt{display:grid;gap:4px;margin:0 0 12px}
+.felt label{font-weight:600;font-size:.92rem}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{min-height:70px}
+section{margin:0 0 36px;padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.merkelapp{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);vertical-align:middle;margin-left:6px}
+.merkelapp--gra{color:var(--muted)}.merkelapp--varm{color:var(--varm);border-color:var(--varm)}.merkelapp--ok{color:var(--ok);border-color:var(--ok)}.merkelapp--feil{color:var(--feil);border-color:var(--feil)}
+.tilbakemelding{min-height:1.4em;margin:8px 0;font-weight:600;color:var(--ok)}
+.tilbakemelding--feil{color:var(--feil)}
+.tabell{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:.95rem}
+.tabell th,.tabell td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabell th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tabell tr:last-child td{border-bottom:0}
+.handlinger{display:flex;gap:6px;flex-wrap:wrap}
+details summary{cursor:pointer;color:var(--accent)}
+.oppsett dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:.92rem}
+.oppsett dt{color:var(--muted)}.oppsett dd{margin:0;white-space:pre-wrap}
+.kunde-skjema{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end;margin-top:8px}
+.kunde-skjema .felt{margin:0}
+.utringing__skjema{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.2fr) auto;gap:12px 16px;align-items:end;margin:12px 0 8px}
+.utringing__skjema .felt{margin:0}
+.innlogging{max-width:380px;margin:60px auto}
+.status{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:20px;font-size:.95rem}
+.status span b{font-weight:600}
+@media (max-width:760px){.utringing__skjema{grid-template-columns:1fr}.tabell{display:block;overflow-x:auto}}

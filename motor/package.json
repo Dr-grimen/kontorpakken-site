@@ -1,0 +1,11 @@
+{
+  "name": "kontorpakken-motor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Motoren bak Kontorpakken (dataindokalo.site): bestilling, Stripe, e-post og Erik som ringer ut",
+  "type": "module",
+  "scripts": {
+    "test": "node --test testar/*.test.js"
+  },
+  "engines": { "node": ">=22.13" }
+}

@@ -161,7 +161,7 @@ th{background:var(--soft);font-weight:600;font-size:.8rem;letter-spacing:.03em;t
     </section>
   </div>
 
-  <p class="note" id="fotnote">Dette er en demo med faste svar fra bestillingen. I drift svarer KI-en fritt, på norsk, på et ekte telefonnummer. Den ekte telefonsvareren kan dere prøve og bestille på qat20.com.</p>
+  <p class="note" id="fotnote">Dette er en demo med faste svar fra bestillingen. I drift svarer KI-en fritt, på norsk, på et ekte telefonnummer. Den ekte telefonsvareren bestiller dere på <a href="index.html#priser">forsiden</a>.</p>
 </div>
 
 <script>
@@ -343,7 +343,7 @@ Kontorpakken
       if(!window.claude||!window.claude.use) return;
       const [s,t,d]=await Promise.all([claude.use("sample"),claude.use("tts"),claude.use("dictation")]);
       sampleFn=s; ttsFn=t; dictFn=d;
-      if(!s) $("fotnote").textContent="Agenten svarer med faste svar fra bestillingen. Den ekte KI-en prøver dere på qat20.com.";
+      if(!s) $("fotnote").textContent="Agenten svarer med faste svar fra bestillingen. Den ekte KI-en kobles til når dere har bestilt.";
       if(d){ const m=$("mic"); m.hidden=false; let on=false;
         d.onPartial(({text})=>{ $("inn").value=text; }); d.onFinal(({text})=>{ $("inn").value=text; });
         d.onState(({state})=>{ on=state==="listening"; m.textContent=on?"⏹":"🎤"; });

@@ -1,0 +1,44 @@
+# Kontorpakken-motoren
+
+Motoren bak dataindokalo.site. Egen tjeneste, uavhengig av qat20.com. Skrevet 30. november 2026.
+
+## Hva den gjør
+
+| Steg | Hva skjer | Hvor |
+|---|---|---|
+| Bestilling | «Bestill»-knappen på dataindokalo.site går til `/bestill/<pakke>` (.htaccess) -> `GET /api/bestill?pakke=…` -> Stripe sin betalingsside (abonnement, kort) | `functions/api/bestill.js`, `kjerne/stripe.js` |
+| Betalt | Stripe sender `checkout.session.completed` til `/api/stripe/webhook`. Motoren lager kunden, sender velkomst-e-post med lenke til oppsettskjemaet, og varsler Sondre (VARSEL_EPOST) | `kjerne/stripe.js behandleHending` |
+| Oppsett | Kunden fyller ut dataindokalo.site/oppsett.html?kode=… -> `POST /api/oppsett`. Kunden får «oppsettet er mottatt», Sondre får alt på e-post og i oversynet | `functions/api/oppsett.js` |
+| Koblet til | Sondre setter status «Koblet til (aktiv)» med telefonsvarerens nummer i oversynet -> kunden får e-posten med kodene (**61*, **67*, *21*, ##002#) | `functions/api/oversyn/kunde/[id].js` |
+| Hver måned | `invoice.paid` -> kvittering på e-post med lenke til fakturaen (PDF) hos Stripe. `invoice.payment_failed` -> e-post til kunden og Sondre. `customer.subscription.deleted` -> «avsluttet»-e-post | `kjerne/stripe.js` |
+| Erik ringer ut | Sondre legger bedrifter i lista og trykker «Ring». Bak bryteren `UTRINGING_PA` (standard «nei») | `kjerne/utringing.js`, `functions/api/oversyn/utringing*` |
+| E-post | Alt går gjennom `sendEpost` -> tabellen `utboks` -> Brevo. Feil vises i oversynet og kan sendes på nytt | `kjerne/epost.js` |
+
+Oversynet: `https://kontorpakken-motor.pages.dev/oversyn.html` (passord, 12 timers økt).
+
+## Brytere i wrangler.toml
+
+- `UTRINGING_PA` «nei»/«ja»: om Erik får ringe. Ingen samtale går ut mens den er «nei».
+- `EPOST_SEND_DISABLED` «nei» = sending på. «ja» = alt blir liggende i utboksen.
+- `EPOST_FRA` må være en avsender Brevo har godkjent (ellers blir alt «feil» i utboksen).
+- `VARSEL_EPOST`: Sondre sin adresse for beskjed om nye kunder og oppsett.
+- `ELEVENLABS_UTRINGING_NUMMER_ID`: nummeret Erik ringer fra (phnum_… hos ElevenLabs). Tomt = kan ikke ringe.
+
+## Verktøy (kjøres fra `motor/`)
+
+- `node verktoy/oppsett-env.mjs` lager `motor/.env` (nøkler fra qat20/.env + nye tilfeldige). Aldri i git.
+- `node verktoy/oppsett-stripe.mjs` lager produktene/prisene og webhooken i Stripe, skriver pris-id-ene i wrangler.toml og webhook-hemmeligheten i .env.
+- `node verktoy/oppsett-elevenlabs.mjs` lager hemmeligheten, verktøyet og agenten «Kontorpakken – Erik», skriver id-ene i wrangler.toml.
+- `node verktoy/passord.mjs` lar Sondre velge passord til oversynet i en dialogboks (hashen i .env).
+- `node verktoy/rull-ut.mjs` legger ut: D1, skjema, migrasjoner, hemmeligheter, Pages. Trenger CLOUDFLARE_* fra ~/bob/.env.
+- `node verktoy/status.mjs` viser status uten å skrive ut nøkler.
+- `node --test testar/*.test.js` kjører testene (falsk fetch, SQLite i minnet).
+
+## Det som gjenstår / må gjøres av Sondre
+
+1. Legge ut motoren (rull-ut.mjs) og velge passord (passord.mjs). Deretter: sjekk at `/bestill/liten` på nettsiden åpner Stripe.
+2. Avsender hos Brevo: `hei@dataindokalo.site` må godkjennes (domeneverifisering med DNS hos domene.no, eller enkeltavsender med en e-postkonto på cPanel). Før det blir alle e-poster «feil» i utboksen.
+3. E-postkontoen/videresendingen `hei@dataindokalo.site` -> Sondre sin Gmail (cPanel «E-postkontoer» eller «Videresending»).
+4. Navnet på Stripe-kontoen vises som «Qat20» på betalingssiden. Vil Sondre ha «Indokalo AS», endres det i Stripe-innstillingene (gjelder begge tjenester).
+5. Et eget nummer til Erik (Telnyx, importeres hos ElevenLabs) -> `ELEVENLABS_UTRINGING_NUMMER_ID`.
+6. Selve tilkoblingen av telefonsvareren per kunde (KI-agent + nummer) gjøres i dag av Sondre, med status «Koblet til» i oversynet. Automatisk oppsett er neste steg.

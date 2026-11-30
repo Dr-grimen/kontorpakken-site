@@ -23,7 +23,7 @@ Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set X-Frame-Options "DENY"
 Header always set Strict-Transport-Security "max-age=31536000"
-Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://bob-app-3ul.pages.dev; img-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://bob-app-3ul.pages.dev https://kontorpakken-motor.pages.dev; img-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
 <FilesMatch "\.(html|xml|txt|css|js)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
@@ -35,6 +35,9 @@ RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{HTTPS} !on [OR]
 RewriteCond %{HTTP_HOST} !^dataindokalo\.site$ [NC]
 RewriteRule ^(.*)$ https://dataindokalo.site/$1 [R=301,L]
+# Kontorpakken: «Bestill»-knappene går til motoren, som sender videre til Stripe.
+RewriteRule ^bestill/(liten|middels|stor)/?$ https://kontorpakken-motor.pages.dev/api/bestill?pakke=$1 [R=302,L,NE]
 # Gamle Creators-adresser som alt er sende ut i e-post
-RewriteRule ^(skapere|takk|feil|vilkar|personvern|bestill|betal|brief|godkjenn|levering)\.html$ /creators/$1.html [R=302,L]
+# takk, vilkar og personvern er no Kontorpakken sine sider (dei gamle Creators-sidene ligg under /creators/).
+RewriteRule ^(skapere|feil|bestill|betal|brief|godkjenn|levering)\.html$ /creators/$1.html [R=302,L]
 </IfModule>

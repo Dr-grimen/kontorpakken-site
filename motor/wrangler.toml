@@ -1,0 +1,38 @@
+# Kontorpakken-motoren: Cloudflare Pages (statiske filer i nettside/, Functions i functions/, D1 bundet som DB).
+# Ingen hemmeligheter her. Hemmeligheter settes av verktoy/rull-ut.mjs: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+# BREVO_API_KEY, ELEVENLABS_API_KEY, KALL_NOKKEL, ADMIN_PASSORD_HASH og OKT_HEMMELIGHET.
+name = "kontorpakken-motor"
+pages_build_output_dir = "nettside"
+compatibility_date = "2026-09-01"
+
+[vars]
+# Nettsiden kundene ser. Bestillingen starter der, og Stripe sender dem tilbake dit.
+NETTSIDE = "https://dataindokalo.site"
+# Hovedbryter for utringing. «nei» til Sondre sier start: da sender «Ring» ingenting noe sted (403 utringing_av).
+UTRINGING_PA = "nei"
+# Skrives av verktoy/oppsett-elevenlabs.mjs (agenten «Kontorpakken – Erik» og verktøyet kontorpakken_utringing_resultat).
+ELEVENLABS_UTRINGING_AGENT_ID = "agent_0001m8pzpbbje8hrdkc78k4tyjw5"
+ELEVENLABS_UTRINGING_VERKTOY_ID = "tool_9901m8pzpan9epjs81wwwwmseeej"
+# Nummeret Erik ringer fra (phnum_… hos ElevenLabs). Tomt = utringing mangler oppsett.
+ELEVENLABS_UTRINGING_NUMMER_ID = ""
+ELEVENLABS_STEMME = "EpYEY8MWJrUGskHBoNMA"
+ELEVENLABS_LLM = "gpt-5.4-mini"
+ELEVENLABS_TALEMODELL = "eleven_v4_turbo"
+# E-post via Brevo. Avsenderen må være godkjent hos Brevo før noe kommer fram. «ja» i EPOST_SEND_DISABLED stopper all
+# sending (e-postene blir liggende i utboksen i oversynet).
+EPOST_SEND_DISABLED = "nei"
+EPOST_FRA = "hei@dataindokalo.site"
+EPOST_NAMN = "Kontorpakken"
+# Sondre får beskjed hit om nye kunder og oppsett. Tom = bare i oversynet.
+VARSEL_EPOST = ""
+# Stripe-prisene (price_…) for pakkene. Skrives av verktoy/oppsett-stripe.mjs.
+STRIPE_PRIS_LITEN = "price_1UhaTDCYQ9vDpJ2I5QMXhPXe"
+STRIPE_PRIS_MIDDELS = "price_1UhaTFCYQ9vDpJ2I7v8nOeXI"
+STRIPE_PRIS_STOR = "price_1UhaTGCYQ9vDpJ2IBl7Iy5yh"
+# «av»: Indokalo AS selger selv, uten mva. (ikke Stripe sin «Managed Payments»).
+STRIPE_MANAGED_PAYMENTS = "av"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kontorpakken-motor"
+database_id = "FYLLES-INN-VED-UTRULLING"

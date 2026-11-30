@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Oversyn – Kontorpakken</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/oversyn.css?v=20261130-1">
+<script type="module" src="/js/oversyn.js?v=20261130-1"></script>
+</head>
+<body>
+<div class="ramme">
+  <p id="laster" class="dempa">Laster …</p>
+  <p id="side-feil" class="tilbakemelding tilbakemelding--feil" aria-live="polite"></p>
+
+  <div id="skjerm-inn" hidden>
+    <form id="inn-skjema" class="innlogging" novalidate>
+      <h1>Kontorpakken – oversyn</h1>
+      <p class="dempa">Bare for Sondre.</p>
+      <div class="felt">
+        <label for="passord">Passord</label>
+        <input id="passord" name="passord" type="password" autocomplete="current-password" required>
+      </div>
+      <p id="inn-varsel" class="tilbakemelding tilbakemelding--feil" aria-live="polite"></p>
+      <button class="knapp" type="submit" id="inn-knapp">Logg inn</button>
+    </form>
+  </div>
+
+  <div id="skjerm-oversyn" hidden>
+    <div class="topp">
+      <h1>Kontorpakken – oversyn</h1>
+      <span class="fyll"></span>
+      <button class="knapp knapp--lys knapp--liten" type="button" id="hent">Oppdater</button>
+      <button class="knapp knapp--lys knapp--liten" type="button" id="logg-ut">Logg ut</button>
+    </div>
+    <div class="status">
+      <span>E-post: <b id="st-epost">–</b> <span class="dempa" id="st-epost-fra"></span></span>
+      <span>Utringing: <b id="st-utringing">–</b></span>
+      <span>Nettside: <a id="st-nettside" href="https://dataindokalo.site">dataindokalo.site</a></span>
+    </div>
+
+    <section aria-labelledby="k-tittel">
+      <h2 id="k-tittel">Kunder <span class="merkelapp merkelapp--gra" id="k-antall">0</span></h2>
+      <p class="dempa">Hver betalte bestilling blir en rad her. Når dere har koblet til telefonen: velg «Koblet til (aktiv)», skriv nummeret telefonsvareren svarer på, og trykk Lagre. Da får kunden e-posten med kodene.</p>
+      <p class="tilbakemelding" id="k-melding" aria-live="polite"></p>
+      <p class="dempa" id="k-tom" hidden>Ingen kunder ennå.</p>
+      <div id="k-liste"></div>
+    </section>
+
+    <section aria-labelledby="e-tittel">
+      <h2 id="e-tittel">E-poster <span class="merkelapp merkelapp--gra" id="e-antall">0</span></h2>
+      <p class="dempa">Alt vi har sendt eller prøvd å sende. «Feil» betyr at Brevo ikke tok imot den (oftest at avsenderen ikke er godkjent). Da kan du sende på nytt når det er ordnet.</p>
+      <p class="tilbakemelding" id="e-melding" aria-live="polite"></p>
+      <p class="dempa" id="e-tom" hidden>Ingen e-poster ennå.</p>
+      <table class="tabell" id="e-tabell" hidden>
+        <thead><tr><th scope="col">Tid</th><th scope="col">Til</th><th scope="col">Emne</th><th scope="col">Status</th><th scope="col">Handling</th></tr></thead>
+        <tbody id="e-liste"></tbody>
+      </table>
+    </section>
+
+    <section class="utringing" aria-labelledby="ut-tittel">
+      <h2 id="ut-tittel">Erik ringer ut <span class="merkelapp merkelapp--gra" id="ut-bryter">Av</span></h2>
+      <p class="dempa" id="ut-forklaring">Erik ringer bedrifter og forteller om telefonsvareren. Hovedbryteren står på «nei»: ingen samtaler går ut.</p>
+      <form id="ut-skjema" class="utringing__skjema" novalidate>
+        <div class="felt"><label for="ut-telefon">Telefon</label><input id="ut-telefon" name="telefon" type="tel" inputmode="tel" autocomplete="off" placeholder="55 00 12 34"></div>
+        <div class="felt"><label for="ut-firma">Bedrift</label><input id="ut-firma" name="firma" type="text" autocomplete="off" maxlength="80"></div>
+        <div class="felt"><label for="ut-kontakt">Kontaktperson (valgfritt)</label><input id="ut-kontakt" name="kontakt" type="text" autocomplete="off" maxlength="80"></div>
+        <button class="knapp knapp--liten" type="submit" id="ut-legg-til">Legg i lista</button>
+      </form>
+      <p class="tilbakemelding" id="ut-melding" aria-live="polite"></p>
+      <p class="dempa" id="ut-tom" hidden>Ingen bedrifter i lista ennå.</p>
+      <table class="tabell" id="ut-tabell" hidden>
+        <thead><tr><th scope="col">Bedrift</th><th scope="col">Telefon</th><th scope="col">Status</th><th scope="col">Utfall</th><th scope="col">Handling</th></tr></thead>
+        <tbody id="ut-liste"></tbody>
+      </table>
+    </section>
+  </div>
+</div>
+</body>
+</html>
