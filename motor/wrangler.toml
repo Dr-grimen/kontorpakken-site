@@ -13,8 +13,14 @@ UTRINGING_PA = "nei"
 # Skrives av verktoy/oppsett-elevenlabs.mjs (agenten «Kontorpakken – Erik» og verktøyet kontorpakken_utringing_resultat).
 ELEVENLABS_UTRINGING_AGENT_ID = "agent_0001m8pzpbbje8hrdkc78k4tyjw5"
 ELEVENLABS_UTRINGING_VERKTOY_ID = "tool_9901m8pzpan9epjs81wwwwmseeej"
-# Nummeret Erik ringer fra (phnum_… hos ElevenLabs). Tomt = utringing mangler oppsett.
+# Nummeret Erik ringer fra (phnum_… hos ElevenLabs). Tomt = utringing mangler oppsett. Skrives av verktoy/oppsett-nummer.mjs,
+# som kjøper et norsk nummer hos Telnyx på en egen SIP-tilkobling for Kontorpakken (ikke qat20 sin).
 ELEVENLABS_UTRINGING_NUMMER_ID = ""
+UTRINGING_NUMMER = ""
+TELNYX_TILKOPLING_ID = ""
+TELNYX_PROFIL_ID = ""
+# Dokumentgruppen (Indokalo AS sine papirer for norske numre) hos Telnyx. Samme selskap, samme gruppe.
+TELNYX_KRAVGRUPPE_ID = "8a339f5b-c319-403b-bef9-3c80c3f95a63"
 ELEVENLABS_STEMME = "EpYEY8MWJrUGskHBoNMA"
 ELEVENLABS_LLM = "gpt-5.4-mini"
 ELEVENLABS_TALEMODELL = "eleven_v4_turbo"
@@ -35,4 +41,4 @@ STRIPE_MANAGED_PAYMENTS = "av"
 [[d1_databases]]
 binding = "DB"
 database_name = "kontorpakken-motor"
-database_id = "FYLLES-INN-VED-UTRULLING"
+database_id = "f23c04ca-1991-46d6-950f-ed949e34180e"

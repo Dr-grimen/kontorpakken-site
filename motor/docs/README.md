@@ -29,6 +29,8 @@ Oversynet: `https://kontorpakken-motor.pages.dev/oversyn.html` (passord, 12 time
 - `node verktoy/oppsett-env.mjs` lager `motor/.env` (nøkler fra qat20/.env + nye tilfeldige). Aldri i git.
 - `node verktoy/oppsett-stripe.mjs` lager produktene/prisene og webhooken i Stripe, skriver pris-id-ene i wrangler.toml og webhook-hemmeligheten i .env.
 - `node verktoy/oppsett-elevenlabs.mjs` lager hemmeligheten, verktøyet og agenten «Kontorpakken – Erik», skriver id-ene i wrangler.toml.
+- `node verktoy/oppsett-nummer.mjs [--bare-sjekk]` kjøper et norsk nummer til Erik hos Telnyx på en egen SIP-tilkobling («kontorpakken-erik», taleprofil bare Norge, dagstak 5 USD) og importerer det hos ElevenLabs. Ca. 1 USD/mnd + 1 USD engang. Skriver ELEVENLABS_UTRINGING_NUMMER_ID.
+- `node verktoy/stripe-namn.mjs` prøver å sette selgernavnet til «Indokalo AS» (Stripe nekter via API på egen konto: må gjøres i Stripe-dashbordet, Settings -> Business -> Public details).
 - `node verktoy/passord.mjs` lar Sondre velge passord til oversynet i en dialogboks (hashen i .env).
 - `node verktoy/rull-ut.mjs` legger ut: D1, skjema, migrasjoner, hemmeligheter, Pages. Trenger CLOUDFLARE_* fra ~/bob/.env.
 - `node verktoy/status.mjs` viser status uten å skrive ut nøkler.
@@ -38,7 +40,7 @@ Oversynet: `https://kontorpakken-motor.pages.dev/oversyn.html` (passord, 12 time
 
 1. Legge ut motoren (rull-ut.mjs) og velge passord (passord.mjs). Deretter: sjekk at `/bestill/liten` på nettsiden åpner Stripe.
 2. Avsender hos Brevo: `hei@dataindokalo.site` må godkjennes (domeneverifisering med DNS hos domene.no, eller enkeltavsender med en e-postkonto på cPanel). Før det blir alle e-poster «feil» i utboksen.
-3. E-postkontoen/videresendingen `hei@dataindokalo.site` -> Sondre sin Gmail (cPanel «E-postkontoer» eller «Videresending»).
+3. ~~Videresending hei@dataindokalo.site -> Gmail~~ laget 30.11.2026 (domene.no «Epost videresending»).
 4. Navnet på Stripe-kontoen vises som «Qat20» på betalingssiden. Vil Sondre ha «Indokalo AS», endres det i Stripe-innstillingene (gjelder begge tjenester).
 5. Et eget nummer til Erik (Telnyx, importeres hos ElevenLabs) -> `ELEVENLABS_UTRINGING_NUMMER_ID`.
 6. Selve tilkoblingen av telefonsvareren per kunde (KI-agent + nummer) gjøres i dag av Sondre, med status «Koblet til» i oversynet. Automatisk oppsett er neste steg.
