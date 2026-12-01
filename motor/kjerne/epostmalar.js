@@ -144,9 +144,10 @@ export function oppsettMottattEpost({ firma = '', kontakt = '' } = {}) {
 }
 
 // Når KI-ansatten er klar: Sondre skriver selv hvordan den brukes (instruks). kiNummer: nummeret Ringeren ringer fra, hvis pakken har en.
-export function klarEpost({ firma = '', kontakt = '', pakkeNavn = '', instruks = '', kiNummer = '' } = {}) {
+export function klarEpost({ firma = '', kontakt = '', pakkeNavn = '', instruks = '', kiNummer = '', epostAdresse = '' } = {}) {
   const bedrift = enLinje(firma, 80) || 'bedriften';
   const nummer = enLinje(kiNummer, 20);
+  const adresse = enLinje(epostAdresse, 120);
   const tekst = typeof instruks === 'string' ? instruks.replace(/\r\n?/g, '\n').trim().slice(0, 3000) : '';
   return byggEpost({
     emne: `${pakkeNavn || 'KI-ansatten'} er klar – ${bedrift}`,
@@ -155,6 +156,7 @@ export function klarEpost({ firma = '', kontakt = '', pakkeNavn = '', instruks =
       `${pakkeNavn ? `${pakkeNavn} for` : 'KI-ansatten til'} ${bedrift} er satt opp og prøvd. Slik bruker dere den:`,
       tekst,
       nummer ? `Ringeren ringer fra ${nummer}. Lagre nummeret i telefonen, så kjenner dere det igjen, og gi det gjerne til kundene som nummeret de kan ringe tilbake til.` : '',
+      adresse ? { felt: [['E-postsvareren', `Videresend e-poster dere vil ha svar på til ${adresse}. Innen et par minutter får dere et utkast til svar tilbake, som dere ser over og sender selv.`]] } : '',
       'Vil dere endre noe, svar på denne e-posten, så justerer vi. KI-en sier alltid at den er en KI, og den lover aldri noe på deres vegne.',
     ],
     grunn: GRUNN_KUNDE,
@@ -230,6 +232,41 @@ export function pitchEpost({ firma = '', kontakt = '', nettside = '' } = {}) {
       'Vil dere heller ta en kort prat først, svar på denne e-posten, så ringer Sondre.',
     ],
     grunn: `Du får denne e-posten fordi dere ba om en lenke da Erik fra ${MERKE} ringte.`,
+  });
+}
+
+// E-postsvareren: utkastet til kunden.
+export function utkastEpost({ firma = '', fra = '', fraNavn = '', emne = '', utkast = '', original = '' } = {}) {
+  const bedrift = enLinje(firma, 80) || 'bedriften';
+  const hvem = fraNavn ? `${enLinje(fraNavn, 80)} <${enLinje(fra, 120)}>` : enLinje(fra, 120) || 'ukjent avsender';
+  const u = typeof utkast === 'string' ? utkast.trim().slice(0, 2500) : '';
+  const o = typeof original === 'string' ? original.trim().slice(0, 1500) : '';
+  return byggEpost({
+    emne: `Utkast til svar: ${enLinje(emne, 100) || '(uten emne)'}`,
+    hei: 'Hei!',
+    blokker: [
+      `Her er et utkast til svar på e-posten fra ${hvem}. Les over, rett det som trengs, og send det selv til avsenderen.`,
+      { felt: [['Utkast', u || '(KI-en klarte ikke å lage et utkast)']] },
+      o ? { felt: [['Den opprinnelige e-posten', o]] } : '',
+      `Utkastet er skrevet av E-postsvareren til ${bedrift} ut fra det dere har fortalt oss. Den lover ingenting og finner ikke på svar. Vil dere at den skal vite mer, åpne oppsett-lenken fra velkomst-e-posten og legg det til.`,
+    ],
+    grunn: GRUNN_KUNDE,
+  });
+}
+
+// Ringeren: utfallet av en samtale, til kunden.
+export function ringingUtfallEpost({ firma = '', navn = '', telefon = '', grunn = '', resultatTekst = '', notat = '', varighetSek = 0 } = {}) {
+  const bedrift = enLinje(firma, 80) || 'bedriften';
+  const hvem = enLinje(navn, 80) || enLinje(telefon, 20) || 'personen';
+  return byggEpost({
+    emne: `Ringeren: ${hvem} – ${enLinje(resultatTekst, 40) || 'ferdig'}`,
+    hei: 'Hei!',
+    blokker: [
+      `Ringeren til ${bedrift} har ringt ${hvem}${telefon ? ` (${enLinje(telefon, 20)})` : ''}.`,
+      { felt: [['Gjaldt', enLinje(grunn, 300) || '–'], ['Utfall', enLinje(resultatTekst, 60) || '–'], ['Det personen sa', enLinje(notat, 300) || '–'], ['Varighet', varighetSek ? `${Math.round(varighetSek / 60)} min ${varighetSek % 60} sek` : '–']] },
+      'Ringeren lover ingenting på deres vegne. Skal noe bekreftes eller endres, gjør dere det selv.',
+    ],
+    grunn: GRUNN_KUNDE,
   });
 }
 

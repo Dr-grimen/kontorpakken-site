@@ -227,10 +227,15 @@ export async function ringOpp(env, rad, { fetch: hent = globalThis.fetch } = {})
 }
 
 // Rader som har stått i «ringer» lenge: spør ElevenLabs om samtalen er over, og lukk dem. -> antall lukket.
-export async function lukkGamleSamtaler(env, db, { naMs = Date.now(), fetch: hent = globalThis.fetch, maks = 10 } = {}) {
+export async function lukkGamleSamtaler(env, db, { naMs = Date.now(), fetch: hent = globalThis.fetch, maks = 10, tabell = 'utringing' } = {}) {
+  if (!['utringing', 'ringing'].includes(tabell)) throw new TypeError('ukjent tabell');
   const grense = iso(naMs - SJEKK_ETTER_SEK * 1000);
-  const { results } = await db.prepare("SELECT * FROM utringing WHERE status = 'ringer' AND ringt <> '' AND ringt <= ? ORDER BY ringt LIMIT ?").bind(grense, maks).all();
+  const { results } = await db.prepare(`SELECT * FROM ${tabell} WHERE status = 'ringer' AND ringt <> '' AND ringt <= ? ORDER BY ringt LIMIT ?`).bind(grense, maks).all();
   let lukket = 0;
+  const oppdater = (id, felt) => {
+    const navn = Object.keys(felt);
+    return db.prepare(`UPDATE ${tabell} SET ${navn.map((k) => `${k} = ?`).join(', ')}, oppdatert = ? WHERE id = ?`).bind(...navn.map((k) => felt[k] ?? ''), iso(naMs), id).run();
+  };
   for (const rad of results) {
     let felt = null;
     if (!GYLDIG_ID.test(rad.samtale_id || '')) felt = { status: 'feil' };
@@ -246,7 +251,7 @@ export async function lukkGamleSamtaler(env, db, { naMs = Date.now(), fetch: hen
     }
     if (!felt) continue;
     if (!rad.resultat) felt.resultat = (felt.varighet_sek ?? 0) > 0 ? 'ukjent' : 'ikke_svar';
-    await setningOppdaterUtringing(db, rad.id, felt, naMs).run();
+    await oppdater(rad.id, felt);
     lukket += 1;
   }
   return lukket;

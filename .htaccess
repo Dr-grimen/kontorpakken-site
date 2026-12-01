@@ -36,7 +36,7 @@ RewriteCond %{HTTPS} !on [OR]
 RewriteCond %{HTTP_HOST} !^dataindokalo\.site$ [NC]
 RewriteRule ^(.*)$ https://dataindokalo.site/$1 [R=301,L]
 # Kontorpakken: «Bestill»-knappene går til motoren, som sender videre til Stripe.
-RewriteRule ^bestill/(ringer|agent|begge)/?$ https://kontorpakken-motor.pages.dev/api/bestill?pakke=$1 [R=302,L,NE]
+RewriteRule ^bestill/(ringer|epost|begge)/?$ https://kontorpakken-motor.pages.dev/api/bestill?pakke=$1 [R=302,L,NE]
 # Gamle Creators-adresser som alt er sende ut i e-post
 # takk, vilkar og personvern er no Kontorpakken sine sider (dei gamle Creators-sidene ligg under /creators/).
 RewriteRule ^(skapere|feil|bestill|betal|brief|godkjenn|levering)\.html$ /creators/$1.html [R=302,L]

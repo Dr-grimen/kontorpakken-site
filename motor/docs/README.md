@@ -2,7 +2,15 @@
 
 Motoren bak dataindokalo.site. Egen tjeneste, uavhengig av qat20.com. Skrevet 30. november 2026, pakkene byttet 1. desember 2026.
 
-Kontorpakken selger KI-ansatte: **Ringeren** (en KI som ringer for bedriften, 1 490 kr/mnd), **Kontoragenten** (en KI-ansatt laget for én bestemt jobb, 2 490 kr/mnd) og **Begge** (3 490 kr/mnd). Telefonsvarer (KI som tar telefonen når det ringer) er qat20.com sitt produkt, og nettsiden lenker dit.
+Kontorpakken selger KI-ansatte: **Ringeren** (en KI som ringer for bedriften, 1 490 kr/mnd), **E-postsvareren** (utkast til svar på e-poster bedriften videresender, 990 kr/mnd) og **Begge** (1 990 kr/mnd). Telefonsvarer (KI som tar telefonen når det ringer) er qat20.com sitt produkt, og nettsiden lenker dit.
+
+## Ringeren for kundene
+
+Når Sondre setter en kunde med Ringeren til «Klar», lages kundens egen agent hos ElevenLabs (`kjerne/ringer.js byggRingerAgent`, bygd fra oppsettet: om, åpningstider, annet). Sondre legger personene kunden vil ha ringt i lista «Ringeren for kundene» i oversynet (kunde, telefon, navn, hva den skal si) og trykker «Ring». Samtalen går ut fra Kontorpakkens nummer. Agenten sender utfallet med verktøyet `kontorpakken_ringer_resultat` -> `/api/kall/ringer-resultat`, og kunden får e-post med utfallet (`ringingUtfallEpost`) til adressen i oppsettet (beskjedTil). Samme hovedbryter `UTRINGING_PA`.
+
+## E-postsvareren
+
+Når en kunde med E-postsvareren blir «Klar», får den adressen `svar-<kode>@svar.dataindokalo.site` (står i klar-e-posten). Kunden videresender e-poster dit. Brevo tar imot (MX for svar.dataindokalo.site -> inbound1/inbound2.sendinblue.com) og kaller `POST /api/kall/epost-inn?n=<KALL_NOKKEL>`. Motoren lager et utkast med Cloudflare Workers AI (`kjerne/epostsvar.js`, modell llama-3.3-70b) ut fra oppsettet og sender utkastet til kunden (`utkastEpost`). Avsenderen får aldri noe fra oss. Oppsett: `node verktoy/oppsett-epost-inn.mjs` (Brevo-nøkkelen vår har ikke lov til webhooks: gjøres i Brevo-dashbordet) og MX-postene i cPanel Zone Editor.
 
 ## Hva den gjør
 
@@ -30,7 +38,8 @@ Oversynet: `https://kontorpakken-motor.pages.dev/oversyn.html` (passord, 12 time
 
 - `node verktoy/oppsett-env.mjs` lager `motor/.env` (nøkler fra qat20/.env + nye tilfeldige). Aldri i git.
 - `node verktoy/oppsett-stripe.mjs` lager produktene/prisene og webhooken i Stripe, skriver pris-id-ene i wrangler.toml og webhook-hemmeligheten i .env.
-- `node verktoy/oppsett-elevenlabs.mjs` lager hemmeligheten, verktøyet og agenten «Kontorpakken – Erik», skriver id-ene i wrangler.toml.
+- `node verktoy/oppsett-elevenlabs.mjs` lager hemmeligheten, verktøyene (Erik sitt og Ringerens) og agenten «Kontorpakken – Erik», skriver id-ene i wrangler.toml.
+- `node verktoy/oppsett-epost-inn.mjs` registrerer Brevo-inbound-webhooken for E-postsvareren (krever en Brevo-nøkkel med webhook-rettighet, ellers dashbordet).
 - `node verktoy/oppsett-nummer.mjs [--bare-sjekk]` kjøper et norsk nummer til Erik hos Telnyx på en egen SIP-tilkobling («kontorpakken-erik», taleprofil bare Norge, dagstak 5 USD) og importerer det hos ElevenLabs. Ca. 1 USD/mnd + 1 USD engang. Skriver ELEVENLABS_UTRINGING_NUMMER_ID.
 - `node verktoy/stripe-namn.mjs` prøver å sette selgernavnet til «Indokalo AS» (Stripe nekter via API på egen konto: må gjøres i Stripe-dashbordet, Settings -> Business -> Public details).
 - `node verktoy/passord.mjs` lar Sondre velge passord til oversynet i en dialogboks (hashen i .env).

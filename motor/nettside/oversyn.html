@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Oversyn – Kontorpakken</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/css/oversyn.css?v=20261130-1">
-<script type="module" src="/js/oversyn.js?v=20261130-1"></script>
+<link rel="stylesheet" href="/css/oversyn.css?v=20261201-1">
+<script type="module" src="/js/oversyn.js?v=20261201-1"></script>
 </head>
 <body>
 <div class="ramme">
@@ -56,6 +56,34 @@
       <table class="tabell" id="e-tabell" hidden>
         <thead><tr><th scope="col">Tid</th><th scope="col">Til</th><th scope="col">Emne</th><th scope="col">Status</th><th scope="col">Handling</th></tr></thead>
         <tbody id="e-liste"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="ri-tittel">
+      <h2 id="ri-tittel">Ringeren for kundene <span class="merkelapp merkelapp--gra" id="ri-bryter">Av</span></h2>
+      <p class="dempa" id="ri-forklaring">Kundens egen KI ringer personene kunden ber om. Legg inn fra lista kunden sender, trykk «Ring». Kunden får e-post med utfallet etter hver samtale. Samme hovedbryter som Erik.</p>
+      <form id="ri-skjema" class="utringing__skjema" novalidate>
+        <div class="felt"><label for="ri-kunde">Kunde</label><select id="ri-kunde" name="kundeId"></select></div>
+        <div class="felt"><label for="ri-telefon">Telefon</label><input id="ri-telefon" name="telefon" type="tel" inputmode="tel" autocomplete="off" placeholder="91 23 45 67"></div>
+        <div class="felt"><label for="ri-navn">Navn (valgfritt)</label><input id="ri-navn" name="navn" type="text" autocomplete="off" maxlength="80"></div>
+        <div class="felt" style="grid-column:1/-1"><label for="ri-grunn">Hva Ringeren skal si eller spørre om</label><input id="ri-grunn" name="grunn" type="text" autocomplete="off" maxlength="300" placeholder="minne om befaring torsdag kl 10"></div>
+        <button class="knapp knapp--liten" type="submit" id="ri-legg-til">Legg i lista</button>
+      </form>
+      <p class="tilbakemelding" id="ri-melding" aria-live="polite"></p>
+      <p class="dempa" id="ri-tom" hidden>Ingen samtaler i lista ennå.</p>
+      <table class="tabell" id="ri-tabell" hidden>
+        <thead><tr><th scope="col">Kunde</th><th scope="col">Til</th><th scope="col">Gjelder</th><th scope="col">Status</th><th scope="col">Utfall</th><th scope="col">Handling</th></tr></thead>
+        <tbody id="ri-liste"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="es-tittel">
+      <h2 id="es-tittel">E-postsvareren <span class="merkelapp merkelapp--gra" id="es-antall">0</span></h2>
+      <p class="dempa">E-poster kundene har videresendt, og om utkastet ble sendt dem. Innholdet slettes etter 30 dager.</p>
+      <p class="dempa" id="es-tom" hidden>Ingen e-poster ennå.</p>
+      <table class="tabell" id="es-tabell" hidden>
+        <thead><tr><th scope="col">Tid</th><th scope="col">Kunde</th><th scope="col">Fra</th><th scope="col">Emne</th><th scope="col">Status</th></tr></thead>
+        <tbody id="es-liste"></tbody>
       </table>
     </section>
 

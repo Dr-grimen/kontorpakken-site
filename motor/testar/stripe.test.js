@@ -19,13 +19,13 @@ test('signatur: gyldig, tuklet, for gammel, flere v1', async () => {
 
 test('kasseFelt: abonnement, riktig pris, tilbake til nettsiden, firma og kontaktperson som egne felt', async () => {
   const env = await lagMiljo();
-  const felt = kasseFelt(env, { pakkeId: 'agent', nettside: 'https://dataindokalo.site' });
+  const felt = kasseFelt(env, { pakkeId: 'epost', nettside: 'https://dataindokalo.site' });
   assert.equal(felt.mode, 'subscription');
-  assert.equal(felt['line_items[0][price]'], 'price_agent0000001');
+  assert.equal(felt['line_items[0][price]'], 'price_epost0000001');
   assert.equal(felt.success_url, 'https://dataindokalo.site/takk.html?okt={CHECKOUT_SESSION_ID}');
   assert.equal(felt.cancel_url, 'https://dataindokalo.site/#priser');
   assert.equal(felt['metadata[produkt]'], 'kontorpakken');
-  assert.equal(felt['subscription_data[metadata][pakke]'], 'agent');
+  assert.equal(felt['subscription_data[metadata][pakke]'], 'epost');
   assert.equal(felt['custom_fields[0][key]'], 'firma');
   assert.equal(felt['custom_fields[1][optional]'], 'true');
   assert.equal(felt['managed_payments[enabled]'], 'false');
@@ -56,9 +56,9 @@ test('lese hendelser: kasse, faktura, abonnement', () => {
   assert.equal(k.kontakt, 'Kari');
   assert.equal(k.orgnr, '987654321MVA');
   assert.equal(k.telefon, '+4791234567');
-  assert.equal(k.pakke, 'agent');
+  assert.equal(k.pakke, 'epost');
   const f = lesFaktura(FAKTURA_OBJEKT);
-  assert.equal(f.belopOre, 249000);
+  assert.equal(f.belopOre, 99000);
   assert.equal(f.periodeFra, '2026-12-01T10:00:00.000Z');
   assert.equal(f.lenke, 'https://invoice.stripe.com/i/test1');
   assert.equal(lesFaktura({ ...FAKTURA_OBJEKT, subscription: null, parent: { subscription_details: { subscription: 'sub_ny' } } }).abonnementId, 'sub_ny');
@@ -83,7 +83,7 @@ test('checkout.session.completed: ny kunde, velkomst-e-post med oppsett-lenke, b
   assert.equal(k.firma, 'Bergen Snekkerservice AS');
   assert.equal(k.kontakt, 'Kari');
   assert.equal(k.epost, 'post@firma.eksempel');
-  assert.equal(k.pakke, 'agent');
+  assert.equal(k.pakke, 'epost');
   assert.equal(k.status, 'ny');
   assert.equal(k.stripe_abonnement_id, 'sub_test1');
   assert.match(k.kode, /^[a-z0-9]{24}$/);
@@ -119,14 +119,14 @@ test('invoice.paid: betaling lagres, kvittering sendes, 0 kr og ukjent kunde ign
   const r = await behandleHending(env, stripeHending('invoice.paid', FAKTURA_OBJEKT, 'evt_f1'), { naMs: NA, fetch: hent });
   assert.equal(r.handling, 'kvittering');
   const [b] = await rader(env, 'SELECT * FROM betaling');
-  assert.equal(b.belop_ore, 249000);
+  assert.equal(b.belop_ore, 99000);
   assert.equal(b.nummer, 'KP-0001');
   const [k] = await rader(env, 'SELECT periode_til FROM kunde');
   assert.equal(k.periode_til, '2027-01-01T10:00:00.000Z');
   const ut = await rader(env, "SELECT emne, tekst FROM utboks WHERE emne LIKE 'Kvittering%'");
   assert.equal(ut.length, 1);
-  assert.match(ut[0].emne, /2 490 kr \(KP-0001\)/);
-  assert.match(ut[0].tekst, /pakken Kontoragenten/);
+  assert.match(ut[0].emne, /990 kr \(KP-0001\)/);
+  assert.match(ut[0].tekst, /pakken E-postsvareren/);
   assert.equal((await behandleHending(env, stripeHending('invoice.paid', FAKTURA_OBJEKT, 'evt_f2'), { naMs: NA, fetch: hent })).handling, 'gjentatt');
   assert.equal((await behandleHending(env, stripeHending('invoice.paid', { ...FAKTURA_OBJEKT, id: 'in_0', amount_paid: 0 }, 'evt_f3'), { naMs: NA, fetch: hent })).grunn, 'null_belop');
   assert.equal((await behandleHending(env, stripeHending('invoice.paid', { ...FAKTURA_OBJEKT, id: 'in_9', customer: 'cus_ukjent', subscription: 'sub_ukjent' }, 'evt_f4'), { naMs: NA, fetch: hent })).grunn, 'ukjent_kunde');

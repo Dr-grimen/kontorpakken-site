@@ -34,6 +34,8 @@ export function kundeUt(k, env = {}) {
     oppsettMottatt: k.oppsett_mottatt ?? '',
     oppsettLenke: k.kode ? `${trygtOpphav(env?.NETTSIDE)}/oppsett.html?kode=${k.kode}` : '',
     notat: k.notat ?? '',
+    agentId: k.agent_id ?? '',
+    epostKode: k.epost_kode ?? '',
   };
 }
 

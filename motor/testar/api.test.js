@@ -84,7 +84,7 @@ test('oppsett: CORS bare for nettsiden, ukjent kode 404, feil felt 400, så lagr
   const hent1 = await kall(hentOppsett, `/api/oppsett?kode=${k.kode}`, env, fraNettsiden);
   assert.equal(hent1.svar.status, 200);
   assert.equal(hent1.data.kunde.firma, 'Bergen Snekkerservice AS');
-  assert.equal(hent1.data.kunde.pakke, 'Kontoragenten');
+  assert.equal(hent1.data.kunde.pakke, 'E-postsvareren');
   assert.equal(hent1.data.kunde.oppsett, null);
 
   const feil = await kall(sendOppsett, '/api/oppsett', env, { ...fraNettsiden, metode: 'POST', kropp: { kode: k.kode, jobb: '', om: 'x', beskjedTil: 'tull', telefon: '1' }, fetch: hent });
@@ -144,7 +144,7 @@ test('oversyn: krever innlogging; viser kunder, utboks og utringing', async () =
   const { svar, data } = await kall(hentOversyn, '/api/oversyn', env, { kake, fetch: hent });
   assert.equal(svar.status, 200);
   assert.equal(data.kunder.length, 1);
-  assert.equal(data.kunder[0].pakkeNavn, 'Kontoragenten');
+  assert.equal(data.kunder[0].pakkeNavn, 'E-postsvareren');
   assert.equal(data.kunder[0].status, 'ny');
   assert.match(data.kunder[0].oppsettLenke, /^https:\/\/dataindokalo\.site\/oppsett\.html\?kode=[a-z0-9]{24}$/);
   assert.equal(data.utboks.length, 1);
@@ -165,7 +165,7 @@ test('kunde: status aktiv med instruks sender «klar»-e-posten; velkomst på ny
   assert.equal(r.data.kunde.status, 'aktiv');
   assert.equal(r.data.kunde.notat, 'Klar');
   assert.equal(r.data.sendt.sendt, true);
-  const klar = await rader(env, "SELECT tekst FROM utboks WHERE emne LIKE 'Kontoragenten er klar%'");
+  const klar = await rader(env, "SELECT tekst FROM utboks WHERE emne LIKE 'E-postsvareren er klar%'");
   assert.equal(klar.length, 1);
   assert.match(klar[0].tekst, /Send lista med hvem som skal ringes/);
   assert.match(klar[0].tekst, /ringer fra 56 99 40 18/);

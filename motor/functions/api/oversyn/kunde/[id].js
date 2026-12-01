@@ -8,7 +8,9 @@ import { hentKunde, kundeUt, KUNDE_STATUSAR } from '../../../../kjerne/kunde.js'
 import { normaliserNummer } from '../../../../kjerne/telefon.js';
 import { sendEpost, erEpostadresse } from '../../../../kjerne/epost.js';
 import { klarEpost, velkomstEpost, trygtOpphav } from '../../../../kjerne/epostmalar.js';
-import { pakke } from '../../../../kjerne/pakker.js';
+import { pakke, harRinger, harEpost } from '../../../../kjerne/pakker.js';
+import { sorgForRingerAgent } from '../../../../kjerne/ringer.js';
+import { nyEpostKode, epostAdresse } from '../../../../kjerne/epostsvar.js';
 
 export async function endreKunde({ request, env, params }, { na = Date.now(), fetch } = {}) {
   if (!sammeOpphav(request)) return feil(403, 'feil_opphav', 'Endringen må gjøres fra oversynet.');
@@ -30,6 +32,22 @@ export async function endreKunde({ request, env, params }, { na = Date.now(), fe
   if (typeof d.notat === 'string') felt.notat = d.notat.replace(/\s+/g, ' ').trim().slice(0, 500);
 
   const instruks = typeof d.instruks === 'string' ? d.instruks.replace(/\r\n?/g, '\n').trim().slice(0, 3000) : '';
+  let adresse = '';
+  if (d.status === 'aktiv') {
+    // E-postsvareren: kunden får en fast adresse første gang. Ringeren: agenten lages hos ElevenLabs første gang.
+    if (harEpost(kunde.pakke) && !kunde.epost_kode) {
+      kunde.epost_kode = nyEpostKode();
+      felt.epost_kode = kunde.epost_kode;
+    }
+    if (harEpost(kunde.pakke)) adresse = epostAdresse(env, kunde);
+    if (harRinger(kunde.pakke) && !kunde.agent_id) {
+      try {
+        await sorgForRingerAgent(env, env.DB, kunde, { ...valg, naMs: na });
+      } catch (e) {
+        return feil(502, 'elevenlabs', `Fikk ikke laget Ringeren hos ElevenLabs: ${String(e?.message || e).slice(0, 120)}`);
+      }
+    }
+  }
   if (d.status === 'aktiv' && instruks) {
     let visning = '';
     if (typeof d.kiNummer === 'string' && d.kiNummer.trim()) {
@@ -38,7 +56,7 @@ export async function endreKunde({ request, env, params }, { na = Date.now(), fe
       visning = nummer.visning;
     }
     if (erEpostadresse(kunde.epost)) {
-      const e = klarEpost({ firma: kunde.firma, kontakt: kunde.kontakt, pakkeNavn: pakke(kunde.pakke)?.navn || '', instruks, kiNummer: visning });
+      const e = klarEpost({ firma: kunde.firma, kontakt: kunde.kontakt, pakkeNavn: pakke(kunde.pakke)?.navn || '', instruks, kiNummer: visning, epostAdresse: adresse });
       sendt = await sendEpost(env, { til: kunde.epost, emne: e.emne, tekst: e.tekst, html: e.html, kundeId: kunde.id, naMs: na }, valg);
     }
   } else if (d.status === 'aktiv' && d.kiNummer !== undefined && !instruks) {

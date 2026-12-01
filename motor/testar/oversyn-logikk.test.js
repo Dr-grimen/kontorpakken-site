@@ -57,3 +57,13 @@ test('utringing: bryter, rad, knapp, feil', () => {
   assert.equal(utringingEpostKnapp({ epostSendt: 'x' }), 'Send e-post igjen');
   for (const t of [utringingForklaring(false), utringingForklaring(true), utringingFeil(401, null)]) assert.doesNotMatch(t, NYNORSK);
 });
+
+test('Ringeren for kundene og E-postsvareren i oversynet', async () => {
+  const { ringingRad, ringingKropp, ringingKundevalg, epostsvarStatusTekst } = await import('../nettside/js/oversyn-logikk.js');
+  const rad = ringingRad({ firma: 'X AS', navn: 'Ola', til: { visning: '91 23 45 67' }, grunn: 'minne om time', status: 'ferdig', resultat: 'bekreftet', notat: 'kommer', epostSendt: '2026-12-01T10:00:00Z', ringt: '2026-12-01T09:00:00Z' });
+  assert.deepEqual(rad, { firma: 'X AS', til: 'Ola · 91 23 45 67', grunn: 'minne om time', status: 'Ferdig', utfall: 'Bekreftet · kommer · e-post sendt', ringt: '2026-12-01T09:00:00Z' });
+  assert.deepEqual(ringingKropp({ kundeId: ' k1 ', telefon: '1', navn: '', grunn: ' x ' }), { kundeId: 'k1', telefon: '1', navn: '', grunn: 'x' });
+  assert.deepEqual(ringingKundevalg([{ id: 'a', firma: 'A', pakke: 'begge', status: 'aktiv' }, { id: 'b', firma: 'B', pakke: 'epost', status: 'aktiv' }, { id: 'c', firma: '', epost: 'c@x.no', pakke: 'ringer', status: 'ny' }]), [{ id: 'a', tekst: 'A' }, { id: 'c', tekst: 'c@x.no (ikke klar ennå)' }]);
+  assert.equal(epostsvarStatusTekst({ status: 'utkast_sendt' }), 'Utkast sendt');
+  assert.equal(epostsvarStatusTekst({ status: 'feil', feil: 'ki: nede' }), 'Feil (ki: nede)');
+});

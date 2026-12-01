@@ -50,7 +50,7 @@
 
   <h2>Dette lagrer vi om bedriftens kunder</h2>
   <p>Ringeren ringer personer bedriften ber den ringe. Bedriften gir oss da navn, telefonnummer og hva samtalen gjelder. Etter samtalen sender vi bedriften en kort e-post: hvem, hva personen svarte, og hva personen lurte på. Vi lagrer når samtalen var, hvor lenge den varte og en teknisk ID for den. Vi lagrer ikke lydopptak, og vi lagrer ikke teksten fra samtalen. Hos leverandøren som driver KI-en, er lydopptak slått av, og samtaledata slettes der etter 30 dager.</p>
-  <p>Kontoragenten får e-poster, dokumenter eller skjema fra bedriften for å gjøre jobben sin. Innholdet brukes bare til den jobben og slettes hos oss etter 30 dager. Resultatet sendes bedriften på e-post.</p>
+  <p>E-postsvareren får e-poster bedriften videresender til sin Kontorpakken-adresse. Innholdet brukes bare til å skrive utkastet, lagres hos oss i høyst 30 dager, og utkastet sendes bare til bedriften. Avsenderen får aldri noe fra oss.</p>
   <p>Nevner noen helseopplysninger, tar KI-en det med i beskjeden til bedriften, men gir ingen råd. KI-ansatten tar aldri imot kortnummer.</p>
 
   <h2>Når vi ringer bedrifter</h2>
@@ -70,7 +70,7 @@
       <tr><td>Brevo</td><td>Sender e-postene våre</td></tr>
       <tr><td>ElevenLabs</td><td>Stemmen og samtalen til Ringeren: gjør tale om til tekst, lager svarene og leser dem opp</td></tr>
       <tr><td>Telnyx</td><td>Telefonnummeret Ringeren ringer fra og koblingen av samtalen</td></tr>
-      <tr><td>Anthropic og Google</td><td>Språkmodellene som skriver svarene til Kontoragenten og Ringeren</td></tr>
+      <tr><td>Cloudflare Workers AI og Google</td><td>Språkmodellene som skriver utkastene til E-postsvareren og svarene til Ringeren</td></tr>
     </tbody>
   </table>
   <p>Noen av leverandørene behandler data utenfor EU/EØS. Da bruker vi leverandørens standardavtaler (EU sine standard personvernbestemmelser) som grunnlag for overføringen.</p>

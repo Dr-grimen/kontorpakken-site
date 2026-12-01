@@ -13,12 +13,14 @@ UTRINGING_PA = "nei"
 # Skrives av verktoy/oppsett-elevenlabs.mjs (agenten «Kontorpakken – Erik» og verktøyet kontorpakken_utringing_resultat).
 ELEVENLABS_UTRINGING_AGENT_ID = "agent_0001m8pzpbbje8hrdkc78k4tyjw5"
 ELEVENLABS_UTRINGING_VERKTOY_ID = "tool_9901m8pzpan9epjs81wwwwmseeej"
+# Verktøyet Ringeren (kundenes agent) sender utfallet med. Skrives av verktoy/oppsett-elevenlabs.mjs.
+ELEVENLABS_RINGER_VERKTOY_ID = "tool_5201m8r2hzrvfekb7eg63rvj8wmk"
 # Nummeret Erik ringer fra (phnum_… hos ElevenLabs). Tomt = utringing mangler oppsett. Skrives av verktoy/oppsett-nummer.mjs,
 # som kjøper et norsk nummer hos Telnyx på en egen SIP-tilkobling for Kontorpakken (ikke qat20 sin).
 ELEVENLABS_UTRINGING_NUMMER_ID = ""
 UTRINGING_NUMMER = ""
-TELNYX_TILKOPLING_ID = ""
-TELNYX_PROFIL_ID = ""
+TELNYX_TILKOPLING_ID = "3105105012796163747"
+TELNYX_PROFIL_ID = "3105105008736077474"
 # Dokumentgruppen (Indokalo AS sine papirer for norske numre) hos Telnyx. Samme selskap, samme gruppe.
 TELNYX_KRAVGRUPPE_ID = "8a339f5b-c319-403b-bef9-3c80c3f95a63"
 ELEVENLABS_STEMME = "EpYEY8MWJrUGskHBoNMA"
@@ -29,12 +31,14 @@ ELEVENLABS_TALEMODELL = "eleven_v4_turbo"
 EPOST_SEND_DISABLED = "nei"
 EPOST_FRA = "hei@dataindokalo.site"
 EPOST_NAMN = "Kontorpakken"
+# E-postsvareren tar imot på svar-<kode>@EPOST_INN_DOMENE (MX hos Brevo, webhook /api/kall/epost-inn).
+EPOST_INN_DOMENE = "svar.dataindokalo.site"
 # Sondre får beskjed hit om nye kunder og oppsett. Tom = bare i oversynet.
 VARSEL_EPOST = ""
 # Stripe-prisene (price_…) for pakkene. Skrives av verktoy/oppsett-stripe.mjs.
 STRIPE_PRIS_RINGER = "price_1UhaqMCYQ9vDpJ2IGkxQPAbe"
-STRIPE_PRIS_AGENT = "price_1UhaqNCYQ9vDpJ2I6MEUUphw"
-STRIPE_PRIS_BEGGE = "price_1UhaqOCYQ9vDpJ2IVy5JiReY"
+STRIPE_PRIS_EPOST = "price_1UhjngCYQ9vDpJ2IDlmke0dn"
+STRIPE_PRIS_BEGGE = "price_1UhjngCYQ9vDpJ2IybgMArHf"
 # «av»: Indokalo AS selger selv, uten mva. (ikke Stripe sin «Managed Payments»).
 STRIPE_MANAGED_PAYMENTS = "av"
 
@@ -42,3 +46,7 @@ STRIPE_MANAGED_PAYMENTS = "av"
 binding = "DB"
 database_name = "kontorpakken-motor"
 database_id = "f23c04ca-1991-46d6-950f-ed949e34180e"
+
+# E-postsvareren skriver utkast med Cloudflare Workers AI (gratisnivå, ingen nøkkel). Modellen står i kjerne/epostsvar.js.
+[ai]
+binding = "AI"

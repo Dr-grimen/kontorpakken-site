@@ -64,10 +64,10 @@ test('sendEpost: slått av -> ligger som «venter», ingen nettkall; nettfeil og
 });
 
 test('malene: bokmål, riktig innhold, trygge lenker, escapet HTML', () => {
-  const v = velkomstEpost({ firma: 'Bergen Snekkerservice AS', kontakt: 'Kari', pakkeNavn: 'Kontoragenten', prisKr: 2490, oppsettLenke: 'https://dataindokalo.site/oppsett.html?kode=abc' });
+  const v = velkomstEpost({ firma: 'Bergen Snekkerservice AS', kontakt: 'Kari', pakkeNavn: 'E-postsvareren', prisKr: 990, oppsettLenke: 'https://dataindokalo.site/oppsett.html?kode=abc' });
   assert.equal(v.emne, 'Velkommen til Kontorpakken – neste steg for Bergen Snekkerservice AS');
   assert.match(v.tekst, /Hei, Kari!/);
-  assert.match(v.tekst, /2 490 kr i måneden/);
+  assert.match(v.tekst, /990 kr i måneden/);
   assert.match(v.tekst, /https:\/\/dataindokalo\.site\/oppsett\.html\?kode=abc/);
   assert.match(v.html, /Fortell oss om jobben<\/a>/);
   const uten = velkomstEpost({ firma: 'X', oppsettLenke: 'http://usikker.eksempel' });

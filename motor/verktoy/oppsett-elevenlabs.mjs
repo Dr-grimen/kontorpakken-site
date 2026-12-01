@@ -65,6 +65,40 @@ if (verktoyId) {
   console.log(`  verktøy ${VERKTOY_NAVN}: laget (${verktoyId})`);
 }
 
+// Verktøyet kundenes Ringer bruker: samme hemmelighet, annet endepunkt.
+const RINGER_NAVN = 'kontorpakken_ringer_resultat';
+const ringerVerktoy = {
+  type: 'webhook',
+  name: RINGER_NAVN,
+  description: 'Sender utfallet av samtalen til bedriften før du legger på. Bruk det alltid én gang mot slutten av samtalen, også når personen ikke vil snakke.',
+  response_timeout_secs: 15,
+  api_schema: {
+    url: `${VERT}/api/kall/ringer-resultat`,
+    method: 'POST',
+    request_headers: { Authorization: { secret_id: secretId } },
+    request_body_schema: {
+      type: 'object',
+      description: 'Utfallet av samtalen. Ingen samtaletekst, bare utfallet og et kort notat.',
+      required: ['resultat'],
+      properties: {
+        ringing_id: { type: 'string', dynamic_variable: 'ringing_id' },
+        samtale_id: { type: 'string', dynamic_variable: 'system__conversation_id' },
+        resultat: { type: 'string', enum: ['bekreftet', 'avkreftet', 'ring_tilbake', 'beskjed', 'ikke_svar', 'ukjent'], description: 'bekreftet = personen bekreftet det du ringte om. avkreftet = sa nei eller avlyste. ring_tilbake = vil bli ringt igjen. beskjed = la igjen en beskjed eller et spørsmål. ikke_svar = ingen tok telefonen. ukjent = alt annet.' },
+        notat: { type: 'string', description: 'Høyst 300 tegn: hva personen sa, spørsmål de hadde, når de vil bli ringt. Aldri kortnummer.' },
+      },
+    },
+  },
+};
+let ringerId = tools.find((t) => t?.tool_config?.name === RINGER_NAVN)?.id;
+if (ringerId) {
+  await el('PATCH', `/v1/convai/tools/${ringerId}`, { tool_config: ringerVerktoy });
+  console.log(`  verktøy ${RINGER_NAVN}: oppdatert (${ringerId})`);
+} else {
+  ringerId = (await el('POST', '/v1/convai/tools', { tool_config: ringerVerktoy })).id;
+  console.log(`  verktøy ${RINGER_NAVN}: laget (${ringerId})`);
+}
+skrivVars({ ELEVENLABS_RINGER_VERKTOY_ID: ringerId });
+
 const vars = lesVars();
 const agentOppsett = byggSalsAgent({ ...vars, ELEVENLABS_UTRINGING_VERKTOY_ID: verktoyId });
 let agentId = vars.ELEVENLABS_UTRINGING_AGENT_ID;

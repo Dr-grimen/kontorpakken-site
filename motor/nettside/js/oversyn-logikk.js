@@ -137,3 +137,37 @@ export function utringingFeil(status, data) {
 export function utringingEpostKnapp(r) {
   return r?.epostSendt ? 'Send e-post igjen' : 'Send e-post med lenke';
 }
+
+// ---------- Ringeren for kundene ----------
+
+export const RINGING_RESULTAT = Object.freeze({
+  bekreftet: 'Bekreftet', avkreftet: 'Vil ikke / avlyst', ring_tilbake: 'Vil bli ringt tilbake', beskjed: 'La igjen beskjed', ikke_svar: 'Ingen svarte', ukjent: 'Ukjent',
+});
+
+export function ringingRad(r) {
+  const utfall = [RINGING_RESULTAT[r?.resultat] || '', utTekst(r?.notat)].filter(Boolean).join(' · ');
+  return {
+    firma: utTekst(r?.firma) || 'Ukjent kunde',
+    til: [utTekst(r?.navn), utTekst(r?.til?.visning)].filter(Boolean).join(' · '),
+    grunn: utTekst(r?.grunn),
+    status: UTRINGING_STATUS[r?.status] || UTRINGING_STATUS.planlagt,
+    utfall: r?.epostSendt ? `${utfall} · e-post sendt` : utfall,
+    ringt: typeof r?.ringt === 'string' ? r.ringt : '',
+  };
+}
+
+export function ringingKropp(skjema) {
+  return { kundeId: utTekst(skjema?.kundeId), telefon: utTekst(skjema?.telefon), navn: utTekst(skjema?.navn), grunn: utTekst(skjema?.grunn) };
+}
+
+// Kundene som kan velges for Ringeren: har Ringeren i pakken. Klar-status vises i teksten.
+export function ringingKundevalg(kunder) {
+  return (Array.isArray(kunder) ? kunder : [])
+    .filter((k) => k?.pakke === 'ringer' || k?.pakke === 'begge')
+    .map((k) => ({ id: k.id, tekst: `${k.firma || k.epost || 'Uten navn'}${k.status === 'aktiv' ? '' : ' (ikke klar ennå)'}` }));
+}
+
+export function epostsvarStatusTekst(r) {
+  if (r?.status === 'utkast_sendt') return 'Utkast sendt';
+  return `Feil (${r?.feil || 'ukjent'})`;
+}

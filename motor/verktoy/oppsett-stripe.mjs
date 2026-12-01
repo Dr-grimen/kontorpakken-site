@@ -34,7 +34,8 @@ for (const p of Object.values(PAKKER)) {
     console.log(`  ${p.navn}: finnes (${priser[p.id]})`);
     continue;
   }
-  const produkt = await stripe('POST', '/v1/products', {
+  const finnesProd = (await stripe('GET', '/v1/products?limit=100&active=true')).data?.find((x) => x.metadata?.produkt === 'kontorpakken' && x.metadata?.pakke === p.id);
+  const produkt = finnesProd || await stripe('POST', '/v1/products', {
     name: `Kontorpakken ${p.navn}`,
     description: `${p.kort} Ingen binding.`.slice(0, 250),
     statement_descriptor: 'KONTORPAKKEN',
@@ -50,7 +51,8 @@ for (const p of Object.values(PAKKER)) {
     metadata: { produkt: 'kontorpakken', pakke: p.id },
   });
   priser[p.id] = pris.id;
-  console.log(`  ${p.navn}: laget produkt ${produkt.id} og pris ${pris.id} (${p.prisKr} kr/mnd)`);
+  if (finnesProd && finnesProd.name !== `Kontorpakken ${p.navn}`) await stripe('POST', `/v1/products/${produkt.id}`, { name: `Kontorpakken ${p.navn}`, description: `${p.kort} Ingen binding.`.slice(0, 250) });
+  console.log(`  ${p.navn}: ${finnesProd ? 'fantes produkt' : 'laget produkt'} ${produkt.id}, ny pris ${pris.id} (${p.prisKr} kr/mnd)`);
 }
 
 const url = `${VERT}/api/stripe/webhook`;
@@ -74,19 +76,29 @@ if (endepunkt) {
 }
 
 if (!TEST) {
-  skrivVars({ STRIPE_PRIS_RINGER: priser.ringer, STRIPE_PRIS_AGENT: priser.agent, STRIPE_PRIS_BEGGE: priser.begge });
+  skrivVars({ STRIPE_PRIS_RINGER: priser.ringer, STRIPE_PRIS_EPOST: priser.epost, STRIPE_PRIS_BEGGE: priser.begge });
   console.log('Pris-id-ene er skrevet i wrangler.toml [vars].');
 } else {
   console.log(`Test-priser (ikke skrevet i wrangler.toml): ${JSON.stringify(priser)}`);
 }
-console.log(`Vars nå: ${JSON.stringify((({ STRIPE_PRIS_RINGER, STRIPE_PRIS_AGENT, STRIPE_PRIS_BEGGE }) => ({ STRIPE_PRIS_RINGER, STRIPE_PRIS_AGENT, STRIPE_PRIS_BEGGE }))(lesVars()))}`);
+console.log(`Vars nå: ${JSON.stringify((({ STRIPE_PRIS_RINGER, STRIPE_PRIS_EPOST, STRIPE_PRIS_BEGGE }) => ({ STRIPE_PRIS_RINGER, STRIPE_PRIS_EPOST, STRIPE_PRIS_BEGGE }))(lesVars()))}`);
 
 // Gamle Kontorpakken-produkter (pakker som ikke finnes lenger) arkiveres, så de ikke kan bestilles ved et uhell.
 const alleProd = await stripe('GET', '/v1/products?limit=100&active=true');
+const gyldige = new Set(Object.values(PAKKER).map((p) => `kontorpakken_${p.id}_${p.prisKr}`));
 for (const prod of alleProd.data || []) {
-  if (prod.metadata?.produkt !== 'kontorpakken' || PAKKER[prod.metadata?.pakke]) continue;
+  if (prod.metadata?.produkt !== 'kontorpakken') continue;
   const pr = await stripe('GET', `/v1/prices?product=${prod.id}&active=true&limit=10`);
-  for (const x of pr.data || []) await stripe('POST', `/v1/prices/${x.id}`, { active: 'false' });
-  await stripe('POST', `/v1/products/${prod.id}`, { active: 'false' });
-  console.log(`  arkivert gammelt produkt: ${prod.name} (${prod.id})`);
+  if (!PAKKER[prod.metadata?.pakke]) {
+    for (const x of pr.data || []) await stripe('POST', `/v1/prices/${x.id}`, { active: 'false' });
+    await stripe('POST', `/v1/products/${prod.id}`, { active: 'false' });
+    console.log(`  arkivert gammelt produkt: ${prod.name} (${prod.id})`);
+    continue;
+  }
+  for (const x of pr.data || []) {
+    if (x.lookup_key && !gyldige.has(x.lookup_key)) {
+      await stripe('POST', `/v1/prices/${x.id}`, { active: 'false' });
+      console.log(`  arkivert gammel pris ${x.lookup_key} på ${prod.name}`);
+    }
+  }
 }
